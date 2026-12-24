@@ -10,6 +10,7 @@
     "apps/*"
   ],
   "scripts": {
+    "dev": "npm run build:schemas && concurrently --kill-others --names schemas,api,web \"npm run dev -w @sincro/schemas\" \"npm run dev -w @sincro/api\" \"npm run dev -w @sincro/web\"",
     "build:schemas": "npm run build --workspace @sincro/schemas",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run build:schemas && npm run typecheck --workspaces --if-present",

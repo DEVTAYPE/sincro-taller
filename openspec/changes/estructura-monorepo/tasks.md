@@ -20,8 +20,8 @@ Al terminar cada grupo, detenerse para que Desarrollador (taypedev) revise el di
 
 ## 3. Web
 
-- [ ] 3.1 Crear `apps/web` (`@sincro/web`) con React, Vite, TanStack Query, su `tsconfig`, `index.html` en español y los scripts `dev`, `build` y `typecheck`. Configurar el puerto 5173 con `strictPort` y el proxy de `/api` hacia `http://localhost:3000`. Verificar que `build` y `typecheck` pasan
-- [ ] 3.2 Implementar la consulta de salud, que falla si la respuesta no es 2xx o no cumple el esquema compartido, y la página con carga, error y éxito. Verificar que `npm run typecheck` pasa
-- [ ] 3.3 Agregar el script raíz `dev`, que levanta esquemas en observación, API y web con `concurrently`. Verificar en PowerShell que un solo `npm run dev` deja respondiendo los puertos 3000 y 5173
-- [ ] 3.4 Comprobar en el navegador los escenarios de la spec: carga (respuesta demorada), éxito, API apagada, código 500 y cuerpo inválido. Verificar que cada uno muestra un único mensaje en español con el rol accesible previsto
-- [ ] 3.5 Comprobación final desde una instalación limpia: `npm ci`, `build`, `typecheck`, `lint` y `test` terminan con código 0 en PowerShell. Verificar además que los puertos 3000 y 5173 quedaron libres
+- [x] 3.1 Crear `apps/web` (`@sincro/web`) con React, Vite, TanStack Query, su `tsconfig`, `index.html` en español y los scripts `dev`, `build` y `typecheck`. Configurar el puerto 5173 con `strictPort` y el proxy de `/api` hacia `http://localhost:3000`. Verificar que `build` y `typecheck` pasan
+- [x] 3.2 Implementar la consulta de salud, que falla si la respuesta no es 2xx o no cumple el esquema compartido, y la página con carga, error y éxito. Verificar que `npm run typecheck` pasa
+- [x] 3.3 Agregar el script raíz `dev`, que levanta esquemas en observación, API y web con `concurrently`. Verificar en PowerShell que un solo `npm run dev` deja respondiendo los puertos 3000 y 5173
+- [x] 3.4 Comprobar en el navegador los escenarios de la spec: carga (respuesta demorada), éxito, API apagada, código 500 y cuerpo inválido. Verificar que cada uno muestra un único mensaje en español con el rol accesible previsto
+- [x] 3.5 Comprobación final desde una instalación limpia: `npm ci`, `build`, `typecheck`, `lint` y `test` terminan con código 0 en PowerShell. Verificar además que los puertos 3000 y 5173 quedaron libres
