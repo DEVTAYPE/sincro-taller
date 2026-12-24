@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "NodeNext",
+    "types": ["node"],
+    "rootDir": "src",
+    "outDir": "dist",
+    // Node ejecuta los .ts borrando los tipos: solo admite sintaxis que se pueda borrar.
+    "erasableSyntaxOnly": true,
+    // Obliga a escribir "import type"; sin él, Node buscaría el tipo en tiempo de ejecución.
+    "verbatimModuleSyntax": true,
+    // Los imports usan ".ts" (lo exige Node) y tsc los emite como ".js" en dist.
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": ["src"]
+}

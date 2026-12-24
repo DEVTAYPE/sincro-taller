@@ -12,11 +12,11 @@ Al terminar cada grupo, detenerse para que Desarrollador (taypedev) revise el di
 
 ## 2. API
 
-- [ ] 2.1 Crear `apps/api` (`@sincro/api`) con Express, su `tsconfig`, y los scripts `dev`, `build`, `start`, `typecheck` y `test`. Verificar que `npm install` termina sin conflictos
-- [ ] 2.2 Escribir la prueba de `GET /api/salud` con Vitest y Supertest: código 200, contenido JSON, cuerpo exacto y conforme al esquema compartido. Verificar que falla porque la ruta aún no existe
-- [ ] 2.3 Implementar `crearApp()` en `src/app.ts` con la ruta, sin escuchar ningún puerto. Verificar que la prueba de 2.2 pasa
-- [ ] 2.4 Implementar `src/servidor.ts`, que escucha en `PORT` o 3000. Verificar que `GET http://localhost:3000/api/salud` responde `{ "estado": "ok" }` con `dev` y con `build` seguido de `start`; cerrar el servidor y confirmar que el puerto quedó libre
-- [ ] 2.5 Verificar que `npm run build`, `typecheck`, `lint` y `test` terminan con código 0 desde la raíz en PowerShell
+- [x] 2.1 Crear `apps/api` (`@sincro/api`) con Express, su `tsconfig`, y los scripts `dev`, `build`, `start`, `typecheck` y `test`. Verificar que `npm install` termina sin conflictos
+- [x] 2.2 Escribir la prueba de `GET /api/salud` con Vitest y Supertest: código 200, contenido JSON, cuerpo exacto y conforme al esquema compartido. Verificar que falla porque la ruta aún no existe
+- [x] 2.3 Implementar `crearApp()` en `src/app.ts` con la ruta, sin escuchar ningún puerto. Verificar que la prueba de 2.2 pasa
+- [x] 2.4 Implementar `src/servidor.ts`, que escucha en `PORT` o 3000. Verificar que `GET http://localhost:3000/api/salud` responde `{ "estado": "ok" }` con `dev` y con `build` seguido de `start`; cerrar el servidor y confirmar que el puerto quedó libre
+- [x] 2.5 Verificar que `npm run build`, `typecheck`, `lint` y `test` terminan con código 0 desde la raíz en PowerShell
 
 ## 3. Web
 
