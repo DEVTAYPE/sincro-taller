@@ -1,0 +1,25 @@
+{
+  "name": "sincro-taller",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:schemas": "npm run build --workspace @sincro/schemas",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run build:schemas && npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "test": "npm run build:schemas && npm run test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}
