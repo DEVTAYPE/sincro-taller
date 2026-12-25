@@ -1,5 +1,7 @@
+import connectPgSimple from "connect-pg-simple";
 import type { CookieOptions, Request, RequestHandler } from "express";
 import session, { type Store } from "express-session";
+import type { Pool } from "pg";
 import { ErrorHttp } from "./errores.ts";
 
 declare module "express-session" {
@@ -19,6 +21,18 @@ const SIETE_DIAS_MS = 7 * 24 * 60 * 60 * 1000;
 // Los comparten la sesión y el logout: el navegador solo borra la cookie si coinciden.
 export function atributosCookie({ segura }: ConfiguracionCookie) {
   return { path: "/", httpOnly: true, sameSite: "lax", secure: segura } satisfies CookieOptions;
+}
+
+const AlmacenPg = connectPgSimple(session);
+
+// Lo usan el servidor y las pruebas, para que ambos guarden las sesiones igual.
+export function crearAlmacenSesiones(pool: Pool) {
+  return new AlmacenPg({
+    pool,
+    tableName: "Sesion",
+    // Sin esto, cada petición alargaría la sesión: debe durar 7 días desde que se inició.
+    disableTouch: true,
+  });
 }
 
 export function crearSesion(almacen: Store, cookie: ConfiguracionCookie): RequestHandler {

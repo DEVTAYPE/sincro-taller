@@ -26,10 +26,10 @@ Al terminar cada grupo, detenerse para que Desarrollador (taypedev) revise el di
 
 ## 3. Pruebas
 
-- [ ] 3.1 Crear la preparación global de Vitest: comprobar `DATABASE_URL_TEST`, aplicar las migraciones y vaciar las tablas entre casos. Verificar que crea la base si no existe, y que aborta con un mensaje claro si la variable falta, si el nombre no termina en `_test`, si es la base de desarrollo o si PostgreSQL está apagado
-- [ ] 3.2 Probar el login correcto: 200 con el cuerpo exacto y conforme al contrato, atributos de la cookie, correo con mayúsculas y espacios, `/me` con esa cookie, y cookie nueva con la anterior inválida al iniciar otra vez. Verificar que las pruebas pasan
-- [ ] 3.3 Probar las credenciales incorrectas: contraseña errónea y correo inexistente devuelven el mismo 401 y el mismo cuerpo, sin cookie. Verificar que las pruebas pasan
-- [ ] 3.4 Probar `/me` sin sesión y con un taller eliminado, y el logout con y sin sesión, comprobando que la cookie anterior deja de servir. Verificar que las pruebas pasan
-- [ ] 3.5 Probar el formato único: ruta inexistente, JSON mal formado y error interno sin detalles técnicos. Verificar que las pruebas pasan
-- [ ] 3.6 Probar la semilla en la base de pruebas: conteos por estado y taller, segunda ejecución sin duplicados ni cambios, y login con las credenciales documentadas. Verificar que las pruebas pasan
-- [ ] 3.7 Comprobación final desde una instalación limpia: `npm ci`, `build`, `typecheck`, `lint` y `test` terminan con código 0 en PowerShell. Verificar además que la base de desarrollo conserva sus datos después de las pruebas y que el puerto 3000 quedó libre
+- [x] 3.1 Crear la preparación global de Vitest: comprobar `DATABASE_URL_TEST`, aplicar las migraciones y vaciar las tablas entre casos. Verificar que crea la base si no existe, y que aborta con un mensaje claro si la variable falta, si el nombre no termina en `_test`, si es la base de desarrollo o si PostgreSQL está apagado
+- [x] 3.2 Probar el login correcto: 200 con el cuerpo exacto y conforme al contrato, atributos de la cookie, correo con mayúsculas y espacios, `/me` con esa cookie, y cookie nueva con la anterior inválida al iniciar otra vez. Verificar que las pruebas pasan
+- [x] 3.3 Probar las credenciales incorrectas: contraseña errónea y correo inexistente devuelven el mismo 401 y el mismo cuerpo, sin cookie. Verificar que las pruebas pasan
+- [x] 3.4 Probar `/me` sin sesión y con un taller eliminado, y el logout con y sin sesión, comprobando que la cookie anterior deja de servir. Verificar que las pruebas pasan
+- [x] 3.5 Probar el formato único: ruta inexistente, JSON mal formado y error interno sin detalles técnicos. Verificar que las pruebas pasan
+- [x] 3.6 Probar la semilla en la base de pruebas: conteos por estado y taller, segunda ejecución sin duplicados ni cambios, y login con las credenciales documentadas. Verificar que las pruebas pasan
+- [x] 3.7 Comprobación final desde una instalación limpia: `npm ci`, `build`, `typecheck`, `lint` y `test` terminan con código 0 en PowerShell. Verificar además que la base de desarrollo conserva sus datos después de las pruebas y que el puerto 3000 quedó libre
