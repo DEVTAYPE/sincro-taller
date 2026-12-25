@@ -24,7 +24,8 @@ export async function sembrar(prisma: PrismaClient): Promise<void> {
 
   for (const { pedidos, password, ...taller } of talleresEjemplo) {
     const { id: usuarioId } = await prisma.usuario.upsert({
-      where: { email: taller.email },
+      // Por id y no por correo: el correo puede cambiar, y crear de nuevo el mismo id fallaría.
+      where: { id: taller.id },
       update: {},
       create: { ...taller, passwordHash: await hash(password, COSTO_BCRYPT) },
     });

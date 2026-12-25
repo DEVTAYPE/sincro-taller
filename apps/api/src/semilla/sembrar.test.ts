@@ -63,6 +63,15 @@ describe("semilla", () => {
     expect(await leerTodo()).toEqual(antes);
   });
 
+  it("repetirla reconoce a un taller que cambió de correo", async () => {
+    await prisma.usuario.update({ where: { email: "rosa@taller.test" }, data: { email: "rosa.nueva@taller.test" } });
+    const antes = await leerTodo();
+
+    await sembrar(prisma);
+
+    expect(await leerTodo()).toEqual(antes);
+  });
+
   it("los tokens de seguimiento son distintos entre sí y en cada base nueva", async () => {
     const primeros = await leerTokens();
     await vaciarTablas();

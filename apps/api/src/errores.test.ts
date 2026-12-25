@@ -1,6 +1,8 @@
 import { respuestaErrorSchema } from "@sincro/schemas";
+import type { Express } from "express";
 import request, { type Response } from "supertest";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { abrirPostgresMudo } from "./pruebas/abrirPostgresMudo.ts";
 import { crearAppSinBase } from "./pruebas/crearAppSinBase.ts";
 
 // Compara el cuerpo completo: un detalle técnico de más haría fallar la prueba.
@@ -31,14 +33,30 @@ describe("formato único de error", () => {
     esperarError(respuesta, 400, "No pudimos leer los datos enviados");
   });
 
-  it("base de datos sin respuesta: responde 500 genérico y deja el detalle en el registro", async () => {
+  // Inicia sesión con datos válidos: es la primera consulta la que descubre el fallo.
+  async function esperarErrorInterno(app: Express): Promise<void> {
     const registro = vi.spyOn(console, "error").mockImplementation(() => {});
 
-    const respuesta = await request(crearAppSinBase())
-      .post("/api/auth/login")
-      .send({ email: "ana@taller.test", password: "clave-de-ana" });
+    const respuesta = await request(app).post("/api/auth/login").send({ email: "ana@taller.test", password: "clave-de-ana" });
 
     esperarError(respuesta, 500, "Ocurrió un error inesperado. Inténtalo de nuevo");
     expect(registro).toHaveBeenCalledExactlyOnceWith(expect.any(Error));
+  }
+
+  it("base de datos apagada: responde 500 genérico y deja el detalle en el registro", async () => {
+    await esperarErrorInterno(crearAppSinBase());
+  });
+
+  // Sin un límite de tiempo, la petición quedaría esperando para siempre.
+  it.each([
+    { caso: "no contesta al conectar", completaConexion: false },
+    { caso: "deja de contestar después de conectar", completaConexion: true },
+  ])("base de datos que $caso: responde igual en vez de quedar esperando", async ({ completaConexion }) => {
+    const postgres = await abrirPostgresMudo({ completaConexion });
+    try {
+      await esperarErrorInterno(crearAppSinBase(postgres.url));
+    } finally {
+      postgres.cerrar();
+    }
   });
 });

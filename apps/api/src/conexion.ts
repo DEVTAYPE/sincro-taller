@@ -8,9 +8,17 @@ export interface Conexion {
   cerrar: () => Promise<void>;
 }
 
+const LIMITE_MS = 5_000;
+
 // El pool se crea aquí y no dentro de Prisma para compartirlo con las sesiones.
-export function crearConexion(url: string): Conexion {
-  const pool = new pg.Pool({ connectionString: url });
+export function crearConexion(url: string, limiteMs = LIMITE_MS): Conexion {
+  const pool = new pg.Pool({
+    connectionString: url,
+    // pg espera sin límite por defecto: con la base bloqueada, la API no respondería nunca.
+    // El primero cubre la conexión; el segundo, una ya abierta que deja de contestar.
+    connectionTimeoutMillis: limiteMs,
+    query_timeout: limiteMs,
+  });
   // Sin este manejador, perder una conexión en reposo cerraría el proceso.
   pool.on("error", (error) => {
     console.error("Se perdió una conexión con la base de datos:", error.message);

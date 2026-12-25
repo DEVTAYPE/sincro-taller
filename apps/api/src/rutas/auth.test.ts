@@ -40,6 +40,9 @@ describe("POST /api/auth/login con datos inválidos", () => {
 
 describe("sesión de un taller", () => {
   const { app, prisma } = crearAppConBase();
+  // Solo comparte con la primera la base de datos: equivale a la API después de reiniciarla.
+  const { app: appReiniciada } = crearAppConBase();
+  const { app: appSegura } = crearAppConBase({ secreto: "solo-para-pruebas", segura: true });
 
   const EMAIL = "ana@taller.test";
   const PASSWORD = "clave-de-ana";
@@ -98,6 +101,16 @@ describe("sesión de un taller", () => {
       expect(Math.abs(vence - Date.now() - SIETE_DIAS_MS)).toBeLessThan(60_000);
     });
 
+    it("con Secure activado, la cookie lo incluye y solo se entrega por HTTPS", async () => {
+      // Supertest usa HTTP: se simula el proxy que atiende por HTTPS y lo avisa en la cabecera.
+      appSegura.set("trust proxy", true);
+      const entrar = (protocolo: string) =>
+        request(appSegura).post("/api/auth/login").set("X-Forwarded-Proto", protocolo).send({ email: EMAIL, password: PASSWORD });
+
+      expect(cabeceraCookie(await entrar("https"))).toMatch(/; Secure(;|$)/);
+      expect((await entrar("http")).headers["set-cookie"]).toBeUndefined();
+    });
+
     it("acepta el correo con mayúsculas y espacios alrededor", async () => {
       const respuesta = await iniciarSesion({ email: "  ANA@Taller.Test ", password: PASSWORD });
 
@@ -107,6 +120,15 @@ describe("sesión de un taller", () => {
 
     it("la cookie identifica al mismo taller en /me", async () => {
       const respuesta = await consultarMe(cookieDe(await iniciarSesion()));
+
+      expect(respuesta.status).toBe(200);
+      expect(respuesta.body).toEqual(taller);
+    });
+
+    it("la cookie sigue sirviendo después de reiniciar la API", async () => {
+      const cookie = cookieDe(await iniciarSesion());
+
+      const respuesta = await request(appReiniciada).get("/api/auth/me").set("Cookie", cookie);
 
       expect(respuesta.status).toBe(200);
       expect(respuesta.body).toEqual(taller);
