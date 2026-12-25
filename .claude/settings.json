@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "deny": ["Read(/.env)", "Edit(/.env)", "Read(/apps/api/.env)", "Edit(/apps/api/.env)"]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/lint-archivo.mjs"], "timeout": 60 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/typecheck.mjs"], "timeout": 180 }
+        ]
+      }
+    ]
+  }
+}
