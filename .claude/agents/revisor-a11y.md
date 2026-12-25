@@ -15,4 +15,4 @@ Revisa las pantallas indicadas y comprueba:
 - La información no depende solo del color.
 
 Por cada hallazgo indica archivo, línea, a quién afecta y el arreglo más pequeño. Aclara qué
-debe probar Juan a mano con el teclado, porque leyendo código no se puede confirmar.
+debe probar El desarrollador(taypedev) a mano con el teclado, porque leyendo código no se puede confirmar.

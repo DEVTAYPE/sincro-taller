@@ -1,0 +1,57 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generado"
+  // Node ejecuta los .ts directamente y exige la extensión real en los imports.
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EstadoPedido {
+  PENDIENTE
+  EN_CORTE
+  EN_PRUEBA
+  LISTO
+  ENTREGADO
+}
+
+model Usuario {
+  id           String   @id @default(uuid()) @db.Uuid
+  // Siempre en minúsculas: PostgreSQL distingue mayúsculas al comparar.
+  email        String   @unique
+  passwordHash String
+  nombreTaller String
+  creadoEn     DateTime @default(now()) @db.Timestamptz(3)
+  pedidos      Pedido[]
+}
+
+model Pedido {
+  id               String       @id @default(uuid()) @db.Uuid
+  usuarioId        String       @db.Uuid
+  usuario          Usuario      @relation(fields: [usuarioId], references: [id])
+  clienteNombre    String
+  clienteTelefono  String
+  prenda           String
+  medidas          Json
+  // Solo fecha: con hora, la zona horaria podría moverla de día.
+  fechaEntrega     DateTime     @db.Date
+  totalCentimos    Int
+  adelantoCentimos Int
+  estado           EstadoPedido @default(PENDIENTE)
+  // Sin valor por defecto: crear un pedido sin generar su token no compila.
+  tokenSeguimiento String       @unique
+  notas            String?
+  creadoEn         DateTime     @default(now()) @db.Timestamptz(3)
+  actualizadoEn    DateTime     @updatedAt @db.Timestamptz(3)
+}
+
+// La usa connect-pg-simple, que exige las columnas "sid", "sess" y "expire".
+model Sesion {
+  sid    String   @id @db.VarChar
+  datos  Json     @map("sess") @db.Json
+  expira DateTime @map("expire") @db.Timestamptz(6)
+
+  @@index([expira])
+}
