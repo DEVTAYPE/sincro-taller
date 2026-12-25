@@ -1,11 +1,11 @@
 import { respuestaSaludSchema } from "@sincro/schemas";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
-import { crearApp } from "./app.ts";
+import { crearAppSinBase } from "./pruebas/crearAppSinBase.ts";
 
 describe("GET /api/salud", () => {
   it("responde 200 con el cuerpo exacto del contrato compartido", async () => {
-    const respuesta = await request(crearApp()).get("/api/salud");
+    const respuesta = await request(crearAppSinBase()).get("/api/salud");
 
     expect(respuesta.status).toBe(200);
     expect(respuesta.headers["content-type"]).toMatch(/^application\/json/);

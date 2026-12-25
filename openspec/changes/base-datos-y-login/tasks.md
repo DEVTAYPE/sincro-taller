@@ -15,14 +15,14 @@ Al terminar cada grupo, detenerse para que Desarrollador (taypedev) revise el di
 
 ## 2. Login y sesión
 
-- [ ] 2.1 Instalar `express-session`, `connect-pg-simple` y sus tipos en `apps/api`. Verificar que `npm install` termina sin conflictos
-- [ ] 2.2 Agregar a `packages/schemas` `loginSchema`, el contrato del usuario de la sesión y el de la respuesta de error, con sus tipos inferidos. Verificar los mensajes de campo ausente, vacío y correo inválido, y la normalización del correo
-- [ ] 2.3 Escribir la prueba de datos inválidos en `POST /api/auth/login`, sin base de datos: campos ausentes, vacíos y correo inválido, comparando con los mensajes de `loginSchema`. Verificar que falla porque la ruta aún no existe
-- [ ] 2.4 Implementar `ErrorHttp`, `validar(esquema)`, `requiereAuth`, la respuesta 404 y `manejoErrores`. Verificar que `typecheck` pasa y, con la app en ejecución, que una ruta inexistente y un JSON mal formado responden 404 y 400 con el formato único
-- [ ] 2.5 Implementar la lectura de la configuración y hacer que `crearApp` reciba Prisma, el almacén de sesiones y la configuración de la cookie, con `/api/salud` antes de la sesión. Actualizar la prueba de salud. Verificar que esa prueba pasa sin base de datos y que el servidor no arranca, con un mensaje claro, si falta `SESSION_SECRET`
-- [ ] 2.6 Implementar `POST /api/auth/login`, `POST /api/auth/logout` y `GET /api/auth/me`. Verificar que la prueba de 2.3 pasa
-- [ ] 2.7 Verificar con peticiones reales y un taller de la semilla: login, `/me`, `/me` tras reiniciar la API, logout y `/me` de nuevo. Comprobar los atributos de la cookie, que con `COOKIE_SECURE=true` no se entrega por HTTP, y que con la base detenida el login responde 500 sin detalles y `/api/salud` responde 200
-- [ ] 2.8 Verificar que `npm run build`, `typecheck`, `lint` y `test` terminan con código 0 desde la raíz en PowerShell
+- [x] 2.1 Instalar `express-session`, `connect-pg-simple` y sus tipos en `apps/api`. Verificar que `npm install` termina sin conflictos
+- [x] 2.2 Agregar a `packages/schemas` `loginSchema`, el contrato del usuario de la sesión y el de la respuesta de error, con sus tipos inferidos. Verificar los mensajes de campo ausente, vacío y correo inválido, y la normalización del correo
+- [x] 2.3 Escribir la prueba de datos inválidos en `POST /api/auth/login`, sin base de datos: campos ausentes, vacíos y correo inválido, comparando con los mensajes de `loginSchema`. Verificar que falla porque la ruta aún no existe
+- [x] 2.4 Implementar `ErrorHttp`, `validar(esquema)`, `requiereAuth`, la respuesta 404 y `manejoErrores`. Verificar que `typecheck` pasa y, con la app en ejecución, que una ruta inexistente y un JSON mal formado responden 404 y 400 con el formato único
+- [x] 2.5 Implementar la lectura de la configuración y hacer que `crearApp` reciba Prisma, el almacén de sesiones y la configuración de la cookie, con `/api/salud` antes de la sesión. Actualizar la prueba de salud. Verificar que esa prueba pasa sin base de datos y que el servidor no arranca, con un mensaje claro, si falta `SESSION_SECRET`
+- [x] 2.6 Implementar `POST /api/auth/login`, `POST /api/auth/logout` y `GET /api/auth/me`. Verificar que la prueba de 2.3 pasa
+- [x] 2.7 Verificar con peticiones reales y un taller de la semilla: login, `/me`, `/me` tras reiniciar la API, logout y `/me` de nuevo. Comprobar los atributos de la cookie, que con `COOKIE_SECURE=true` no se entrega por HTTP, y que con la base detenida el login responde 500 sin detalles y `/api/salud` responde 200
+- [x] 2.8 Verificar que `npm run build`, `typecheck`, `lint` y `test` terminan con código 0 desde la raíz en PowerShell
 
 ## 3. Pruebas
 
