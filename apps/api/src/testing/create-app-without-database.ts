@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import session from "express-session";
 import { crearApp } from "../app.ts";
-import { crearConexion } from "../conexion.ts";
+import { crearConexion } from "../infrastructure/database/connection.ts";
 
 // En el puerto 1 no hay ningún servidor: la conexión se rechaza al instante.
 const URL_APAGADA = "postgresql://nadie@localhost:1/ninguna";

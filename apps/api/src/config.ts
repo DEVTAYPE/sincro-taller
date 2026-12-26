@@ -1,4 +1,4 @@
-import type { ConfiguracionCookie } from "./sesion.ts";
+import type { ConfiguracionCookie } from "./http/middlewares/session.ts";
 
 export interface Configuracion {
   databaseUrl: string;

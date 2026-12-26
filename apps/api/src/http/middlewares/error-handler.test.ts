@@ -2,8 +2,8 @@ import { respuestaErrorSchema } from "@sincro/schemas";
 import type { Express } from "express";
 import request, { type Response } from "supertest";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { abrirPostgresMudo } from "./pruebas/abrirPostgresMudo.ts";
-import { crearAppSinBase } from "./pruebas/crearAppSinBase.ts";
+import { crearAppSinBase } from "../../testing/create-app-without-database.ts";
+import { abrirPostgresMudo } from "../../testing/open-silent-postgres.ts";
 
 // Compara el cuerpo completo: un detalle técnico de más haría fallar la prueba.
 function esperarError(respuesta: Response, codigo: number, mensaje: string): void {

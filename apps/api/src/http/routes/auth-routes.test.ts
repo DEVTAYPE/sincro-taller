@@ -2,8 +2,8 @@ import { loginSchema, respuestaErrorSchema, usuarioSesionSchema } from "@sincro/
 import { hash } from "bcryptjs";
 import request, { type Response } from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
-import { crearAppConBase } from "../pruebas/crearAppConBase.ts";
-import { crearAppSinBase } from "../pruebas/crearAppSinBase.ts";
+import { crearAppConBase } from "../../testing/create-app-with-database.ts";
+import { crearAppSinBase } from "../../testing/create-app-without-database.ts";
 
 const CORREO_VACIO = "Ingresa tu correo";
 const CORREO_INVALIDO = "Ingresa un correo válido";

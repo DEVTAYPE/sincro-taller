@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { consultarSalud } from "./consultarSalud";
+import { consultarSalud } from "../../infrastructure/health-api";
 
 export function PaginaSalud() {
   return (

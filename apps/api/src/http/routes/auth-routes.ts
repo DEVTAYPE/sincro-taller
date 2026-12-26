@@ -2,10 +2,10 @@ import { promisify } from "node:util";
 import { loginSchema, type UsuarioSesion } from "@sincro/schemas";
 import { compare } from "bcryptjs";
 import { Router, type Response } from "express";
-import { ErrorHttp } from "../errores.ts";
-import type { PrismaClient } from "../generado/client.ts";
-import { atributosCookie, NOMBRE_COOKIE, obtenerUsuarioId, requiereAuth, type ConfiguracionCookie } from "../sesion.ts";
-import { validar } from "../validar.ts";
+import type { PrismaClient } from "../../infrastructure/database/generated/client.ts";
+import { ErrorHttp } from "../middlewares/error-handler.ts";
+import { atributosCookie, NOMBRE_COOKIE, obtenerUsuarioId, requiereAuth, type ConfiguracionCookie } from "../middlewares/session.ts";
+import { validar } from "../middlewares/validate.ts";
 
 // Hash de un valor aleatorio descartado, con el mismo costo (10) que los reales. Si el
 // correo no existe se compara con él: así el tiempo de respuesta no revela cuáles existen.

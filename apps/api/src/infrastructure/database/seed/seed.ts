@@ -1,7 +1,7 @@
 import { hash } from "bcryptjs";
-import type { PrismaClient } from "../generado/client.ts";
-import { generarTokenSeguimiento } from "../tokenSeguimiento.ts";
-import { talleresEjemplo } from "./datos.ts";
+import { generarTokenSeguimiento } from "../../../domain/tracking-token.ts";
+import type { PrismaClient } from "../generated/client.ts";
+import { talleresEjemplo } from "./example-workshops.ts";
 
 const COSTO_BCRYPT = 10;
 const MS_POR_DIA = 24 * 60 * 60 * 1000;

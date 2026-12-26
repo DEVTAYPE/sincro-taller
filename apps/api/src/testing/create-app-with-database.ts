@@ -1,9 +1,9 @@
 import type { Express } from "express";
 import { afterAll, beforeEach, inject } from "vitest";
 import { crearApp } from "../app.ts";
-import { crearConexion } from "../conexion.ts";
-import type { PrismaClient } from "../generado/client.ts";
-import { crearAlmacenSesiones, type ConfiguracionCookie } from "../sesion.ts";
+import { crearAlmacenSesiones, type ConfiguracionCookie } from "../http/middlewares/session.ts";
+import { crearConexion } from "../infrastructure/database/connection.ts";
+import type { PrismaClient } from "../infrastructure/database/generated/client.ts";
 
 export interface AppConBase {
   app: Express;

@@ -21,11 +21,93 @@ técnico: núcleo completo en una función pequeña antes que muchas pantallas.
 
 - TypeScript estricto. Prohibido `any` explícito y `@ts-ignore`.
 - Los esquemas y mensajes de validación se definen una sola vez, en `packages/schemas`.
-- Textos de interfaz y mensajes de error en español.
 - Dinero en céntimos, como entero.
 - No agregues dependencias ni funciones fuera de la tarea sin preguntar.
 - No hagas commits: los hace "Desarrollador (taypedev)" después de leer el diff.
 - Explica el porqué de las decisiones no evidentes.
+
+## Idioma y nombres
+
+| En inglés | En español |
+| --- | --- |
+| Archivos, carpetas, identificadores y scripts de npm | Textos de interfaz y mensajes de error, también los de consola |
+| Contrato HTTP: rutas de la API, campos JSON, parámetros, encabezados y cookie | Rutas que ve el usuario en el navegador: `/pedidos`, `/seguimiento/:token` |
+| Tablas, columnas, estados y claves de las medidas | Datos de ejemplo: prendas, notas y nombres |
+| Nombres técnicos dentro de los diagramas | Comentarios, descripciones de pruebas, `docs/` y OpenSpec |
+
+- Un estado viaja y se guarda como código (`CUTTING`); la web muestra su texto («En corte»).
+- Los parámetros de la URL de la web se llaman igual que los de la API, para pasarlos sin
+  traducir: `/pedidos?status=&q=&page=`.
+- Archivos y carpetas van en minúsculas y con guiones, también los componentes:
+  `health-page.tsx` exporta `HealthPage`. Se aceptan sufijos con punto (`.test.ts`, `.config.ts`).
+- Excepciones: `CLAUDE.md`, `IA-LOG.md`, el código generado y las carpetas de migraciones,
+  cuyo nombre pone Prisma.
+- ESLint vigila los nombres de archivo y los imports entre capas. El idioma no lo distingue:
+  se revisa en el diff con el glosario.
+
+## Glosario
+
+Una sola traducción por término.
+
+| Término | En el código |
+| --- | --- |
+| Taller que inicia sesión | `User`; su nombre es `workshopName` |
+| Pedido | `Order` |
+| Cliente | `customerName`, `customerPhone` |
+| Prenda, medidas, notas | `garment`, `measurements`, `notes` |
+| Fecha de entrega | `dueDate` |
+| Total, adelanto, saldo (en céntimos) | `totalCents`, `depositCents`, `balanceCents` |
+| Seguimiento | `tracking`, `trackingToken` |
+| Estado | `status`, de tipo `OrderStatus` |
+| PENDIENTE, EN_CORTE, EN_PRUEBA, LISTO, ENTREGADO | `PENDING`, `CUTTING`, `FITTING`, `READY`, `DELIVERED` |
+| Busto, cintura, cadera, largo, cuello | `bust`, `waist`, `hips`, `length`, `neck` |
+| Pecho, hombro, manga, tiro | `chest`, `shoulder`, `sleeve`, `rise` |
+| Semilla | `seed` |
+
+## Capas de la API
+
+En `apps/api/src`, los imports van en un solo sentido: `http → application → domain` e
+`infrastructure → application`.
+
+| Carpeta | Qué contiene | No puede importar |
+| --- | --- | --- |
+| `http/` | `routes/`, `controllers/` y `middlewares/`: traduce entre HTTP y los servicios | `infrastructure`, Prisma ni `pg` |
+| `application/` | Servicios con los casos de uso y, en `ports/`, lo que necesitan de la base | `http`, `infrastructure`, Express, Prisma ni `pg` |
+| `domain/` | Tipos, errores y reglas puras | Las otras tres capas, Express, Prisma ni `pg` |
+| `infrastructure/` | Lo que toca la base: repositorios que implementan los ports, sesiones y semilla | `http` |
+
+- En la raíz quedan el arranque (`server.ts`, `app.ts`) y `config.ts`, que reúne opciones de
+  varias capas. Las ayudas de las pruebas van en `testing/`.
+- «Service» y «application» son la misma capa: los servicios viven en `application/`.
+- Ports solo para la persistencia. bcrypt se usa directamente: su port tendría una única
+  implementación y ninguna prueba la reemplazaría.
+- Funciones y no clases: `createAuthService({ users })`. Node ejecuta los `.ts` borrando los
+  tipos y no admite `constructor(private x)`.
+- El servicio no conoce HTTP: lanza `InvalidCredentialsError`, y `error-handler.ts` decide que
+  es un 401. La falta de sesión sí es asunto de HTTP y lanza un `HttpError`.
+- `createApp` recibe los repositorios ya construidos y arma servicios y controladores.
+- El controlador declara el tipo del cuerpo: si la ruta valida con otro esquema, no compila.
+- Todo método del repositorio de pedidos exige `userId`: así, una consulta que olvide el
+  taller no compila. Solo el seguimiento público, que no tiene sesión, busca por su token.
+
+## Capas de la web
+
+| Carpeta de `apps/web/src` | Qué contiene |
+| --- | --- |
+| `ui/atoms/` | Botón, campo de texto |
+| `ui/molecules/` | Campo con su etiqueta y su error |
+| `ui/organisms/` | Formulario de login, lista de pedidos |
+| `ui/templates/` | Disposición de una página |
+| `ui/pages/` | Lee la URL y decide qué se muestra |
+| `application/` | Hooks de TanStack Query |
+| `domain/` | Reglas puras y texto de cada estado |
+| `infrastructure/` | Llamadas a la API, que comprueban la respuesta con el esquema compartido |
+
+- `ui` no importa `infrastructure`. Además, `atoms`, `molecules` y `templates` solo reciben
+  props: tampoco importan `application`.
+- Sin ports: en las pruebas, MSW reemplaza la red, así que un hook puede importar directamente
+  su llamada a la API.
+- Cada carpeta nace con su primer archivo: no se crean vacías.
 
 ## Decisiones del dominio
 

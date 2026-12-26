@@ -16,8 +16,8 @@
     "typecheck": "npm run build:schemas && npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
     "test": "npm run build:schemas && npm run test --workspaces --if-present",
-    "db:migrar": "npm run db:migrar --workspace @sincro/api",
-    "db:semilla": "npm run db:semilla --workspace @sincro/api"
+    "db:migrate": "npm run db:migrate --workspace @sincro/api",
+    "db:seed": "npm run db:seed --workspace @sincro/api"
   },
   "devDependencies": {
     "concurrently": "^10.1.0",

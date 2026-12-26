@@ -1,10 +1,10 @@
 import type { RespuestaSalud } from "@sincro/schemas";
 import express, { type Express, type Response } from "express";
 import type { Store } from "express-session";
-import { manejoErrores, rutaNoEncontrada } from "./errores.ts";
-import type { PrismaClient } from "./generado/client.ts";
-import { crearRutasAuth } from "./rutas/auth.ts";
-import { crearSesion, type ConfiguracionCookie } from "./sesion.ts";
+import { manejoErrores, rutaNoEncontrada } from "./http/middlewares/error-handler.ts";
+import { crearSesion, type ConfiguracionCookie } from "./http/middlewares/session.ts";
+import { crearRutasAuth } from "./http/routes/auth-routes.ts";
+import type { PrismaClient } from "./infrastructure/database/generated/client.ts";
 
 export interface Dependencias {
   prisma: PrismaClient;

@@ -1,7 +1,7 @@
 import { crearApp } from "./app.ts";
-import { crearConexion } from "./conexion.ts";
-import { leerConfiguracion } from "./configuracion.ts";
-import { crearAlmacenSesiones } from "./sesion.ts";
+import { leerConfiguracion } from "./config.ts";
+import { crearAlmacenSesiones } from "./http/middlewares/session.ts";
+import { crearConexion } from "./infrastructure/database/connection.ts";
 
 const { databaseUrl, cookie, puerto } = leerConfiguracion(process.env);
 const conexion = crearConexion(databaseUrl);

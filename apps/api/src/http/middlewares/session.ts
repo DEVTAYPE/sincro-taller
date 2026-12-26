@@ -2,7 +2,7 @@ import connectPgSimple from "connect-pg-simple";
 import type { CookieOptions, Request, RequestHandler } from "express";
 import session, { type Store } from "express-session";
 import type { Pool } from "pg";
-import { ErrorHttp } from "./errores.ts";
+import { ErrorHttp } from "./error-handler.ts";
 
 declare module "express-session" {
   interface SessionData {

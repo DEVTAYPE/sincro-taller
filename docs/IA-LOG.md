@@ -1,0 +1,16 @@
+# Registro de correcciones a la IA
+
+Correcciones de Desarrollador (taypedev) al trabajo hecho con IA: qué había, qué pidió cambiar
+y dónde quedó la regla. Las nuevas se agregan al final.
+
+## 2026-12-25 — Nombres y capas
+
+Originan el cambio de OpenSpec `refactorizacion-mejora-estandar`.
+
+| Qué había hecho la IA | Corrección | Dónde queda |
+| --- | --- | --- |
+| Archivos en camelCase y PascalCase, como `crearAppConBase.ts` y `PaginaSalud.tsx` | En minúsculas y separados por guiones | `CLAUDE.md`, «Idioma y nombres» |
+| Archivos, carpetas, funciones, variables e interfaces en español, como `rutas/` y `crearApp` | Todo lo que es programación va en inglés, excepto los mensajes para el usuario | `CLAUDE.md`, «Idioma y nombres» y «Glosario» |
+| API sin capas: `rutas/auth.ts` reunía HTTP, consultas, bcrypt y reglas en una función | Carpetas para controladores, servicios y aplicación, parecido a una arquitectura hexagonal | `CLAUDE.md`, «Capas de la API» |
+| Web sin estructura: sus archivos estaban sueltos en `src/` | Atomic Design y una arquitectura hexagonal simplificada | `CLAUDE.md`, «Capas de la web» |
+| Al planear el cambio, la IA dejó como pregunta el contrato HTTP y la base de datos, y los diagramas con los nombres anteriores | También en inglés: el modelo de datos y su diagrama, tablas, estados, encabezados como `X-Simular-Fallo`, respuestas y scripts de npm. El plan lo extendió a los otros dos diagramas, que citan los mismos nombres | `CLAUDE.md`, «Idioma y nombres» |

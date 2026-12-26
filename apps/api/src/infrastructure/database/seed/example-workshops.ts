@@ -1,4 +1,4 @@
-import type { EstadoPedido } from "../generado/enums.ts";
+import type { EstadoPedido } from "../generated/enums.ts";
 
 export interface PedidoEjemplo {
   cliente: string;

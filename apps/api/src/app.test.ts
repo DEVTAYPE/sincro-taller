@@ -1,7 +1,7 @@
 import { respuestaSaludSchema } from "@sincro/schemas";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
-import { crearAppSinBase } from "./pruebas/crearAppSinBase.ts";
+import { crearAppSinBase } from "./testing/create-app-without-database.ts";
 
 describe("GET /api/salud", () => {
   it("responde 200 con el cuerpo exacto del contrato compartido", async () => {

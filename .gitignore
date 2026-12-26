@@ -1,6 +1,6 @@
 node_modules/
 dist/
-apps/api/src/generado/
+apps/api/src/infrastructure/database/generated/
 .env
 coverage/
 playwright-report/

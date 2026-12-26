@@ -33,7 +33,7 @@ function leerUrlDePruebas({ DATABASE_URL, DATABASE_URL_TEST }: NodeJS.ProcessEnv
 
 // Usa el mismo comando que la base de desarrollo. Prisma crea la base si no existe.
 function migrar(url: string, carpeta: string): void {
-  const { status, stdout, stderr } = spawnSync("npm run db:migrar", {
+  const { status, stdout, stderr } = spawnSync("npm run db:migrate", {
     cwd: carpeta,
     // prisma.config.ts respeta las variables ya definidas: esta gana a la del .env.
     env: { ...process.env, DATABASE_URL: url },

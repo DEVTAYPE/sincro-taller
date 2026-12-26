@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leerConfiguracion } from "./configuracion.ts";
+import { leerConfiguracion } from "./config.ts";
 
 const OBLIGATORIAS = { DATABASE_URL: "postgresql://nadie@localhost/ninguna", SESSION_SECRET: "solo-para-pruebas" };
 

@@ -1,6 +1,6 @@
 generator client {
   provider            = "prisma-client"
-  output              = "../src/generado"
+  output              = "../src/infrastructure/database/generated"
   // Node ejecuta los .ts directamente y exige la extensión real en los imports.
   importFileExtension = "ts"
 }

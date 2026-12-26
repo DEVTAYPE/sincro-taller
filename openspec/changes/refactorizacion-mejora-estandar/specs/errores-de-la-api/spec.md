@@ -1,0 +1,25 @@
+# Spec Delta
+
+## MODIFIED Requirements
+
+### Requirement: Formato único de error
+Toda respuesta de error de la API SHALL ser JSON con `message`, un texto en español, y `errors`, un objeto de campo a mensaje. Si el error no corresponde a ningún campo, `errors` MUST ser un objeto vacío.
+
+#### Scenario: Error sin campos
+- **WHEN** una petición sin sesión consulta una ruta privada
+- **THEN** el cuerpo es `{ "message": "Debes iniciar sesión", "errors": {} }`
+
+#### Scenario: Ruta inexistente
+- **WHEN** se consulta una ruta de `/api` que no existe
+- **THEN** responde 404 con el formato único y no con una página HTML
+
+### Requirement: Errores de validación por campo
+Los datos inválidos SHALL producir código 400, el mensaje general «Revisa los datos ingresados» y un solo mensaje por campo inválido, idéntico al que define el esquema compartido.
+
+#### Scenario: Varios campos inválidos
+- **WHEN** una petición tiene dos campos inválidos
+- **THEN** `errors` contiene exactamente esos dos campos, cada uno con el mensaje del esquema
+
+#### Scenario: Cuerpo que no es JSON válido
+- **WHEN** el cuerpo de la petición está mal formado
+- **THEN** responde 400 con el formato único y `errors` vacío

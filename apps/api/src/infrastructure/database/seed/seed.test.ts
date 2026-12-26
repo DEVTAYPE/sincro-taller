@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
-import { EstadoPedido } from "../generado/enums.ts";
-import { crearAppConBase } from "../pruebas/crearAppConBase.ts";
-import { sembrar } from "./sembrar.ts";
+import { crearAppConBase } from "../../../testing/create-app-with-database.ts";
+import { EstadoPedido } from "../generated/enums.ts";
+import { sembrar } from "./seed.ts";
 
-// Se leen de .env.example y no de datos.ts: así la prueba falla si la documentación queda vieja.
+// Se leen de .env.example y no de example-workshops.ts: así la prueba falla si la documentación queda vieja.
 function credencialesDocumentadas(): { email: string; password: string }[] {
-  const texto = readFileSync(new URL("../../.env.example", import.meta.url), "utf8");
+  const texto = readFileSync(new URL("../../../../.env.example", import.meta.url), "utf8");
   return [...texto.matchAll(/^#\s+(\S+@\S+)\s+\/\s+(\S+)$/gm)].map(([, email = "", password = ""]) => ({ email, password }));
 }
 

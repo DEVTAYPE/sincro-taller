@@ -4,14 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "generar": "prisma generate",
-    "dev": "npm run generar && node --watch --env-file-if-exists=.env src/servidor.ts",
-    "build": "npm run generar && tsc -p tsconfig.build.json",
-    "start": "node --env-file-if-exists=.env dist/servidor.js",
-    "typecheck": "npm run generar && tsc --noEmit",
-    "test": "npm run generar && vitest run",
-    "db:migrar": "prisma migrate deploy",
-    "db:semilla": "npm run generar && node --env-file-if-exists=.env src/semilla/ejecutar.ts"
+    "generate": "prisma generate",
+    "dev": "npm run generate && node --watch --env-file-if-exists=.env src/server.ts",
+    "build": "npm run generate && tsc -p tsconfig.build.json",
+    "start": "node --env-file-if-exists=.env dist/server.js",
+    "typecheck": "npm run generate && tsc --noEmit",
+    "test": "npm run generate && vitest run",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "npm run generate && node --env-file-if-exists=.env src/infrastructure/database/seed/run-seed.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

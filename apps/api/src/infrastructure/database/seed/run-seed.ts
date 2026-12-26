@@ -1,5 +1,5 @@
-import { crearConexion } from "../conexion.ts";
-import { sembrar } from "./sembrar.ts";
+import { crearConexion } from "../connection.ts";
+import { sembrar } from "./seed.ts";
 
 const url = process.env.DATABASE_URL;
 if (!url) {

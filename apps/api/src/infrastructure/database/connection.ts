@@ -1,6 +1,6 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import pg from "pg";
-import { PrismaClient } from "./generado/client.ts";
+import { PrismaClient } from "./generated/client.ts";
 
 export interface Conexion {
   pool: pg.Pool;
