@@ -132,7 +132,7 @@ apps/api/src/
 - **Funciones y no clases**: `createAuthService({ users })`, como el `createApp` actual y sin chocar con `erasableSyntaxOnly`.
 - **El servicio no conoce HTTP.** Lanza `InvalidCredentialsError`, y `error-handler.ts` decide que es un 401. «Debes iniciar sesión» sigue siendo un `HttpError`, porque la sesión sí es asunto de HTTP.
 - **`createApp` recibe `{ users, sessionStore, cookie }`** en vez del cliente de Prisma. Arma los servicios y controladores; `server.ts` y las ayudas de prueba construyen los repositorios.
-- **El controlador declara el tipo del cuerpo** (`Request<Request["params"], SessionUser, LoginInput>`). Si la ruta valida con otro esquema, no compila; se comprobó en el prototipo.
+- **El controlador declara el tipo del cuerpo** (`Request<Request["params"], SessionUser, LoginInput>`) y la ruta lo llama desde una función, `(req, res) => controller.login(req, res)`. Si valida con otro esquema, no compila. Pasar `controller.login` directamente acepta un esquema al que le faltan campos: se vio al aplicar el grupo 5, porque el prototipo solo probó uno totalmente distinto.
 - **`config.ts` queda en la raíz** porque reúne opciones de varias capas.
 
 Para los pedidos se fija una regla: todo método de su repositorio exige `userId`. Así, una consulta que olvide el taller no compila. La única excepción es el seguimiento, que la arquitectura define como público: no tiene sesión y busca por su token. Lo confirmó Desarrollador (taypedev).

@@ -1,8 +1,5 @@
-import connectPgSimple from "connect-pg-simple";
-import type { CookieOptions, Request, RequestHandler } from "express";
+import type { CookieOptions, RequestHandler } from "express";
 import session, { type Store } from "express-session";
-import type { Pool } from "pg";
-import { HttpError } from "./error-handler.ts";
 
 declare module "express-session" {
   interface SessionData {
@@ -23,18 +20,6 @@ export function cookieAttributes({ secure }: CookieConfig) {
   return { path: "/", httpOnly: true, sameSite: "lax", secure } satisfies CookieOptions;
 }
 
-const PgStore = connectPgSimple(session);
-
-// Lo usan el servidor y las pruebas, para que ambos guarden las sesiones igual.
-export function createSessionStore(pool: Pool) {
-  return new PgStore({
-    pool,
-    tableName: "Session",
-    // Sin esto, cada petición alargaría la sesión: debe durar 7 días desde que se inició.
-    disableTouch: true,
-  });
-}
-
 export function createSessionMiddleware(store: Store, cookie: CookieConfig): RequestHandler {
   return session({
     name: COOKIE_NAME,
@@ -46,16 +31,3 @@ export function createSessionMiddleware(store: Store, cookie: CookieConfig): Req
     cookie: { ...cookieAttributes(cookie), maxAge: SEVEN_DAYS_MS },
   });
 }
-
-// Devuelve string y no string | undefined: Prisma ignora un filtro undefined, y la
-// consulta traería datos de todos los talleres.
-export function getUserId(req: Pick<Request, "session">): string {
-  const { userId } = req.session;
-  if (!userId) throw new HttpError(401, "Debes iniciar sesión");
-  return userId;
-}
-
-export const requireAuth: RequestHandler = (req, _res, next) => {
-  getUserId(req);
-  next();
-};

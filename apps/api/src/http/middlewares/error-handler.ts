@@ -1,17 +1,7 @@
 import type { ErrorResponse } from "@sincro/schemas";
 import type { ErrorRequestHandler, RequestHandler, Response } from "express";
-
-// Error previsto: su mensaje se muestra a quien usa la aplicación.
-export class HttpError extends Error {
-  readonly statusCode: number;
-  readonly errors: Record<string, string>;
-
-  constructor(statusCode: number, message: string, errors: Record<string, string> = {}) {
-    super(message);
-    this.statusCode = statusCode;
-    this.errors = errors;
-  }
-}
+import { InvalidCredentialsError } from "../../domain/errors.ts";
+import { HttpError } from "../http-error.ts";
 
 // Express marca con un "status" 4xx las peticiones que no puede leer: JSON mal formado,
 // cuerpo demasiado grande o URL mal codificada. Su mensaje es técnico y en inglés.
@@ -28,6 +18,8 @@ function isUnreadableRequest(error: unknown): error is { status: number } {
 
 function toHttpError(error: unknown): HttpError {
   if (error instanceof HttpError) return error;
+  // Los servicios no conocen HTTP: aquí se decide el código de cada uno de sus errores.
+  if (error instanceof InvalidCredentialsError) return new HttpError(401, error.message);
   if (isUnreadableRequest(error)) {
     return new HttpError(error.status, "No pudimos leer los datos enviados");
   }

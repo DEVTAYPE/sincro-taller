@@ -23,6 +23,18 @@ const kebabCasePath = {
   }),
 };
 
+const EXPRESS = ["express", "express-session"];
+const DATABASE = ["@prisma/*", "pg", "connect-pg-simple"];
+
+// Lo que una carpeta no puede importar, ni siquiera como tipo. Los motivos están en CLAUDE.md.
+function forbidImports(folder, group) {
+  const message = "Cruza las capas: mira en CLAUDE.md qué puede importar cada una.";
+  return {
+    files: [`${folder}/**`],
+    rules: { "no-restricted-imports": ["error", { patterns: [{ group, message }] }] },
+  };
+}
+
 export default defineConfig(
   globalIgnores([
     "**/dist/",
@@ -42,4 +54,8 @@ export default defineConfig(
       "@typescript-eslint/ban-ts-comment": "error",
     },
   },
+  forbidImports("apps/api/src/domain", ["**/http/**", "**/application/**", "**/infrastructure/**", ...EXPRESS, ...DATABASE]),
+  forbidImports("apps/api/src/application", ["**/http/**", "**/infrastructure/**", ...EXPRESS, ...DATABASE]),
+  forbidImports("apps/api/src/http", ["**/infrastructure/**", ...DATABASE]),
+  forbidImports("apps/api/src/infrastructure", ["**/http/**"]),
 );

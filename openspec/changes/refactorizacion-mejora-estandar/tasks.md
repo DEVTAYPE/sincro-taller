@@ -38,11 +38,11 @@ Punto de partida: 32 pruebas en 5 archivos, todas correctas. Ningún grupo termi
 
 ## 5. Capas de la API
 
-- [ ] 5.1 Crear `domain/user.ts`, `domain/errors.ts`, el port `user-repository.ts`, `auth-service.ts` y `prisma-user-repository.ts`, moviendo la lógica que hoy está en `auth-routes.ts`. Verificar que `typecheck` pasa
-- [ ] 5.2 Separar en `http` los controladores, `require-auth.ts` y `http-error.ts`, y llevar el almacén de sesiones a `infrastructure`. `auth-routes.ts` solo conecta rutas, y `error-handler.ts` convierte `InvalidCredentialsError` en 401. Verificar que `typecheck` pasa
-- [ ] 5.3 Hacer que `createApp` reciba `users` en vez del cliente de Prisma, y que `server.ts` y las ayudas de prueba construyan el repositorio. Verificar que pasan las 32 pruebas sin cambiar lo que esperan
-- [ ] 5.4 Agregar a `eslint.config.js` las prohibiciones entre capas de la API. Verificar que `lint` falla al importar por un momento `infrastructure` desde `application`, `express` desde `domain` y `http` desde `infrastructure`, y que pasa al deshacerlo
-- [ ] 5.5 Verificar que `npm run build`, `typecheck`, `lint` y `test` terminan con código 0 desde la raíz en PowerShell
+- [x] 5.1 Crear `domain/user.ts`, `domain/errors.ts`, el port `user-repository.ts`, `auth-service.ts` y `prisma-user-repository.ts`, moviendo la lógica que hoy está en `auth-routes.ts`. Verificar que `typecheck` pasa
+- [x] 5.2 Separar en `http` los controladores, `require-auth.ts` y `http-error.ts`, y llevar el almacén de sesiones a `infrastructure`. `auth-routes.ts` solo conecta rutas, y `error-handler.ts` convierte `InvalidCredentialsError` en 401. Verificar que `typecheck` pasa
+- [x] 5.3 Hacer que `createApp` reciba `users` en vez del cliente de Prisma, y que `server.ts` y las ayudas de prueba construyan el repositorio. Verificar que pasan las 32 pruebas sin cambiar lo que esperan
+- [x] 5.4 Agregar a `eslint.config.js` las prohibiciones entre capas de la API. Verificar que `lint` falla al importar por un momento `infrastructure` desde `application`, `express` desde `domain` y `http` desde `infrastructure`, y que pasa al deshacerlo
+- [x] 5.5 Verificar que `npm run build`, `typecheck`, `lint` y `test` terminan con código 0 desde la raíz en PowerShell
 
 ## 6. Capas de la web
 

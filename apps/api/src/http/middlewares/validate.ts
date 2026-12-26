@@ -1,6 +1,6 @@
 import type { Schema } from "@sincro/schemas";
 import type { NextFunction } from "express";
-import { HttpError } from "./error-handler.ts";
+import { HttpError } from "../http-error.ts";
 
 // El tipo T llega a los manejadores siguientes: en ellos req.body ya está tipado. De la
 // petición solo se declara body: con Request completo se perdería el tipo de req.params.

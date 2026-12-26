@@ -86,7 +86,8 @@ En `apps/api/src`, los imports van en un solo sentido: `http → application →
 - El servicio no conoce HTTP: lanza `InvalidCredentialsError`, y `error-handler.ts` decide que
   es un 401. La falta de sesión sí es asunto de HTTP y lanza un `HttpError`.
 - `createApp` recibe los repositorios ya construidos y arma servicios y controladores.
-- El controlador declara el tipo del cuerpo: si la ruta valida con otro esquema, no compila.
+- El controlador declara el tipo del cuerpo y la ruta lo llama desde una función,
+  `(req, res) => controller.login(req, res)`: si valida con otro esquema, no compila.
 - Todo método del repositorio de pedidos exige `userId`: así, una consulta que olvide el
   taller no compila. Solo el seguimiento público, que no tiene sesión, busca por su token.
 

@@ -1,9 +1,11 @@
 import type { Express } from "express";
 import { afterAll, beforeEach, inject } from "vitest";
 import { createApp } from "../app.ts";
-import { createSessionStore, type CookieConfig } from "../http/middlewares/session.ts";
+import type { CookieConfig } from "../http/middlewares/session.ts";
 import { createConnection } from "../infrastructure/database/connection.ts";
 import type { PrismaClient } from "../infrastructure/database/generated/client.ts";
+import { createPrismaUserRepository } from "../infrastructure/database/prisma-user-repository.ts";
+import { createSessionStore } from "../infrastructure/database/session-store.ts";
 
 export interface AppWithDatabase {
   app: Express;
@@ -30,7 +32,7 @@ export function createAppWithDatabase(cookie: CookieConfig = COOKIE): AppWithDat
   });
 
   return {
-    app: createApp({ prisma, sessionStore, cookie }),
+    app: createApp({ users: createPrismaUserRepository(prisma), sessionStore, cookie }),
     prisma,
     truncateTables,
   };
