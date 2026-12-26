@@ -48,5 +48,5 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res: Response<Err
     return;
   }
   const { statusCode, message, errors } = toHttpError(error);
-  res.status(statusCode).json({ mensaje: message, errores: errors });
+  res.status(statusCode).json({ message, errors });
 };

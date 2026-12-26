@@ -18,8 +18,8 @@ export function createApp({ prisma, sessionStore, cookie }: Dependencies): Expre
 
   // Antes de la sesión: debe responder aunque la base de datos no esté disponible.
   // Response<HealthResponse> hace que un cuerpo fuera del contrato no compile.
-  app.get("/api/salud", (_req, res: Response<HealthResponse>) => {
-    res.json({ estado: "ok" });
+  app.get("/api/health", (_req, res: Response<HealthResponse>) => {
+    res.json({ status: "ok" });
   });
 
   app.use(express.json());

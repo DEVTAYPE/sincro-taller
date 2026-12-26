@@ -2,7 +2,7 @@ import { promisify } from "node:util";
 import { loginSchema, type SessionUser } from "@sincro/schemas";
 import { compare } from "bcryptjs";
 import { Router, type Response } from "express";
-import type { PrismaClient } from "../../infrastructure/database/generated/client.ts";
+import type { PrismaClient, Usuario } from "../../infrastructure/database/generated/client.ts";
 import { HttpError } from "../middlewares/error-handler.ts";
 import { cookieAttributes, COOKIE_NAME, getUserId, requireAuth, type CookieConfig } from "../middlewares/session.ts";
 import { validate } from "../middlewares/validate.ts";
@@ -12,8 +12,8 @@ import { validate } from "../middlewares/validate.ts";
 const UNKNOWN_USER_HASH = "$2b$10$alF3AoRB/wLgBHApvK5dg..5IrEgmUukrlOLG9RvV3k9L6..ENFrO";
 
 // Copia campo por campo: el hash de la contraseña no puede llegar a la respuesta.
-function toSessionUser({ id, email, nombreTaller }: SessionUser): SessionUser {
-  return { id, email, nombreTaller };
+function toSessionUser({ id, email, nombreTaller: workshopName }: Usuario): SessionUser {
+  return { id, email, workshopName };
 }
 
 export function createAuthRouter(prisma: PrismaClient, cookie: CookieConfig): Router {

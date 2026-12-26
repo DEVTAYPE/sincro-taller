@@ -200,7 +200,7 @@ Conservan su nombre las rutas de la web, como `/pedidos/nuevo` y `/seguimiento/:
 - [Otra copia del proyecto con el volumen anterior quedaría con tablas de ambos idiomas, sin error] → El plan de migración empieza por borrarlo.
 - [La web no tiene pruebas] → La página de salud se revisa en el navegador, con la API encendida y apagada, en los grupos 3 y 6.
 - [`src/generado` deja de estar ignorado y entraría en lint y typecheck] → Se borra, junto con `dist`, en la misma tarea que mueve la salida de Prisma.
-- [El enunciado del reto podría pedir `X-Simular-Fallo` literalmente; no está en el repositorio] → Se eligió inglés. Aún no hay código que lo use: volver atrás sería cambiar un texto.
+- [El enunciado del reto podría pedir `X-Simular-Fallo` literalmente; no está en el repositorio] → Se eligió inglés, y Desarrollador (taypedev) lo confirmó como parte de la mejora del estándar. Aún no hay código que lo use: volver atrás sería cambiar un texto.
 - [Hoy hay más carpetas que lógica] → Aceptado: los pedidos las llenarán. No se crean capas vacías ni ports sin uso.
 
 ## Migration Plan

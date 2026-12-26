@@ -125,7 +125,7 @@ En `apps/api/src`, los imports van en un solo sentido: `http → application →
 
 1. TypeScript estricto en cliente y servidor.
 2. Mismo esquema en formulario y API, con el mismo mensaje de error.
-3. Cambio de estado optimista, con reversión y aviso. El fallo se provoca con `X-Simular-Fallo`.
+3. Cambio de estado optimista, con reversión y aviso. El fallo se provoca con `X-Simulate-Failure`.
 4. Filtros y página en la URL. Filtro y página crean historial; cada tecla de búsqueda no.
 5. La búsqueda descarta respuestas viejas, con prueba de respuestas en desorden.
 6. Estados de carga, error y vacío en toda vista que pide datos.

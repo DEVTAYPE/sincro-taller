@@ -24,8 +24,8 @@ describe("POST /api/auth/login con datos inválidos", () => {
     const response = await request(createAppWithoutDatabase()).post("/api/auth/login").send(data);
 
     expect(response.status).toBe(400);
-    expect(response.body).toEqual({ mensaje: "Revisa los datos ingresados", errores: errors });
-    expect(response.body.errores).toEqual(schemaMessages(data));
+    expect(response.body).toEqual({ message: "Revisa los datos ingresados", errors });
+    expect(response.body.errors).toEqual(schemaMessages(data));
     expect(errorResponseSchema.safeParse(response.body).success).toBe(true);
     expect(response.headers["set-cookie"]).toBeUndefined();
   });
@@ -34,7 +34,7 @@ describe("POST /api/auth/login con datos inválidos", () => {
     const response = await request(createAppWithoutDatabase()).post("/api/auth/login");
 
     expect(response.status).toBe(400);
-    expect(response.body.errores).toEqual(schemaMessages({}));
+    expect(response.body.errors).toEqual(schemaMessages({}));
   });
 });
 
@@ -46,17 +46,17 @@ describe("sesión de un taller", () => {
 
   const EMAIL = "ana@taller.test";
   const PASSWORD = "clave-de-ana";
-  const NO_SESSION = { mensaje: "Debes iniciar sesión", errores: {} };
+  const NO_SESSION = { message: "Debes iniciar sesión", errors: {} };
   const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
-  let user: { id: string; email: string; nombreTaller: string };
+  let user: { id: string; email: string; workshopName: string };
 
   beforeEach(async () => {
     // Costo mínimo de bcrypt: aquí solo importa que la contraseña coincida.
     const { id } = await prisma.usuario.create({
       data: { email: EMAIL, passwordHash: await hash(PASSWORD, 4), nombreTaller: "Taller Ana" },
     });
-    user = { id, email: EMAIL, nombreTaller: "Taller Ana" };
+    user = { id, email: EMAIL, workshopName: "Taller Ana" };
   });
 
   function login(data = { email: EMAIL, password: PASSWORD }) {
@@ -72,9 +72,9 @@ describe("sesión de un taller", () => {
     return [response.headers["set-cookie"] ?? ""].flat().join("\n");
   }
 
-  // Lo que el navegador devuelve en cada petición: "sesion=valor", sin los atributos.
+  // Lo que el navegador devuelve en cada petición: "session=valor", sin los atributos.
   function cookieFrom(response: Response): string {
-    const cookie = /^sesion=[^;]+/.exec(cookieHeader(response))?.[0];
+    const cookie = /^session=[^;]+/.exec(cookieHeader(response))?.[0];
     if (!cookie) throw new Error("La respuesta no trae la cookie de sesión");
     return cookie;
   }
@@ -152,7 +152,7 @@ describe("sesión de un taller", () => {
 
     for (const response of responses) {
       expect(response.status).toBe(401);
-      expect(response.body).toEqual({ mensaje: "Correo o contraseña incorrectos", errores: {} });
+      expect(response.body).toEqual({ message: "Correo o contraseña incorrectos", errors: {} });
       expect(response.headers["set-cookie"]).toBeUndefined();
     }
     expect(await prisma.sesion.count()).toBe(0);
@@ -185,7 +185,7 @@ describe("sesión de un taller", () => {
 
       expect(response.status).toBe(204);
       // El navegador borra la cookie al recibirla vacía y ya vencida.
-      expect(cookieHeader(response)).toMatch(/^sesion=;.*Expires=Thu, 01 Jan 1970/);
+      expect(cookieHeader(response)).toMatch(/^session=;.*Expires=Thu, 01 Jan 1970/);
       expect((await getMe(cookie)).status).toBe(401);
       expect(await prisma.sesion.count()).toBe(0);
     });

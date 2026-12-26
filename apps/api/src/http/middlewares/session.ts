@@ -15,7 +15,7 @@ export interface CookieConfig {
   secure: boolean;
 }
 
-export const COOKIE_NAME = "sesion";
+export const COOKIE_NAME = "session";
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
 // Los comparten la sesión y el logout: el navegador solo borra la cookie si coinciden.

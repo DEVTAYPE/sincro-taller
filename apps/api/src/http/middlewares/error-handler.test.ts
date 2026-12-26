@@ -9,7 +9,7 @@ import { openSilentPostgres } from "../../testing/open-silent-postgres.ts";
 function expectError(response: Response, statusCode: number, message: string): void {
   expect(response.status).toBe(statusCode);
   expect(response.headers["content-type"]).toMatch(/^application\/json/);
-  expect(response.body).toEqual({ mensaje: message, errores: {} });
+  expect(response.body).toEqual({ message, errors: {} });
   expect(errorResponseSchema.safeParse(response.body).success).toBe(true);
 }
 

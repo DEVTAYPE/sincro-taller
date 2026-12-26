@@ -22,11 +22,11 @@ Punto de partida: 32 pruebas en 5 archivos, todas correctas. Ningún grupo termi
 
 ## 3. Contrato HTTP
 
-- [ ] 3.1 Cambiar primero las pruebas al contrato nuevo: `/api/health` con `{ "status": "ok" }`, `workshopName`, `{ message, errors }` y la cookie `session`. Verificar que fallan, y que lo hacen por esos nombres
-- [ ] 3.2 Cambiar los campos en `packages/schemas`, la ruta de salud, las respuestas y la cookie en la API, y la consulta de salud en la web. Verificar que las pruebas de 3.1 pasan
-- [ ] 3.3 Verificar en el navegador que la página de salud muestra éxito con la API encendida y error con la API apagada
-- [ ] 3.4 Actualizar en `CLAUDE.md` el encabezado `X-Simulate-Failure`, y en los diagramas 1 y 3 las rutas de la API, sus parámetros, los middlewares, el encabezado y `useSearchOrders` (decisión 9). Verificar que los dos archivos son JSON válido, que el diff solo cambia textos, anchos y posiciones, y que ningún texto se sale de su caja
-- [ ] 3.5 Verificar que `npm run build`, `typecheck`, `lint` y `test` terminan con código 0 desde la raíz en PowerShell
+- [x] 3.1 Cambiar primero las pruebas al contrato nuevo: `/api/health` con `{ "status": "ok" }`, `workshopName`, `{ message, errors }` y la cookie `session`. Verificar que fallan, y que lo hacen por esos nombres
+- [x] 3.2 Cambiar los campos en `packages/schemas`, la ruta de salud, las respuestas y la cookie en la API, y la consulta de salud en la web. Verificar que las pruebas de 3.1 pasan
+- [x] 3.3 Verificar en el navegador que la página de salud muestra éxito con la API encendida y error con la API apagada
+- [x] 3.4 Actualizar en `CLAUDE.md` el encabezado `X-Simulate-Failure`, y en los diagramas 1 y 3 las rutas de la API, sus parámetros, los middlewares, el encabezado y `useSearchOrders` (decisión 9). Verificar que los dos archivos son JSON válido, que el diff solo cambia textos, anchos y posiciones, y que ningún texto se sale de su caja
+- [x] 3.5 Verificar que `npm run build`, `typecheck`, `lint` y `test` terminan con código 0 desde la raíz en PowerShell
 
 ## 4. Modelo de datos
 
