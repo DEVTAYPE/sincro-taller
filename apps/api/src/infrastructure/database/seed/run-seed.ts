@@ -10,8 +10,8 @@ const connection = createConnection(url);
 try {
   await seedDatabase(connection.prisma);
   const [userCount, orderCount] = await Promise.all([
-    connection.prisma.usuario.count(),
-    connection.prisma.pedido.count(),
+    connection.prisma.user.count(),
+    connection.prisma.order.count(),
   ]);
   console.log(`Datos de ejemplo listos. La base tiene ${userCount} talleres y ${orderCount} pedidos.`);
 } finally {

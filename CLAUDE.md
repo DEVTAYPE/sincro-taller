@@ -111,7 +111,7 @@ En `apps/api/src`, los imports van en un solo sentido: `http → application →
 
 ## Decisiones del dominio
 
-- Estados: PENDIENTE → EN_CORTE → EN_PRUEBA → LISTO → ENTREGADO. Solo se avanza al siguiente.
+- Estados: PENDING → CUTTING → FITTING → READY → DELIVERED. Solo se avanza al siguiente.
 - Las medidas se guardan como JSON validado con Zod.
 - Los datos del cliente van dentro del pedido; no hay tabla de clientes.
 - El adelanto no puede superar el total. Saldo = total − adelanto: se calcula, no se guarda.

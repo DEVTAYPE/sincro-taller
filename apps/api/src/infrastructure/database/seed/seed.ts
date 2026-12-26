@@ -23,31 +23,24 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
   let position = 0;
 
   for (const { orders, password, ...workshop } of exampleWorkshops) {
-    const { id: userId } = await prisma.usuario.upsert({
+    const { id: userId } = await prisma.user.upsert({
       // Por id y no por correo: el correo puede cambiar, y crear de nuevo el mismo id fallaría.
       where: { id: workshop.id },
       update: {},
       create: { ...workshop, passwordHash: await hash(password, BCRYPT_COST) },
     });
 
-    await prisma.pedido.createMany({
-      data: orders.map((order) => {
+    await prisma.order.createMany({
+      data: orders.map(({ dueInDays, ...order }) => {
         position += 1;
         return {
+          ...order,
           id: orderId(position),
-          usuarioId: userId,
-          clienteNombre: order.customerName,
-          clienteTelefono: order.customerPhone,
-          prenda: order.garment,
-          medidas: order.measurements,
-          fechaEntrega: dateInDays(order.dueInDays),
-          totalCentimos: order.totalCents,
-          adelantoCentimos: order.depositCents,
-          estado: order.status,
-          tokenSeguimiento: generateTrackingToken(),
-          notas: order.notes,
+          userId,
+          dueDate: dateInDays(dueInDays),
+          trackingToken: generateTrackingToken(),
           // Escalonada: con la misma fecha, el orden de una lista sería arbitrario.
-          creadoEn: new Date(Date.now() - position * MS_PER_DAY),
+          createdAt: new Date(Date.now() - position * MS_PER_DAY),
         };
       }),
       skipDuplicates: true,

@@ -2,7 +2,7 @@ import { promisify } from "node:util";
 import { loginSchema, type SessionUser } from "@sincro/schemas";
 import { compare } from "bcryptjs";
 import { Router, type Response } from "express";
-import type { PrismaClient, Usuario } from "../../infrastructure/database/generated/client.ts";
+import type { PrismaClient } from "../../infrastructure/database/generated/client.ts";
 import { HttpError } from "../middlewares/error-handler.ts";
 import { cookieAttributes, COOKIE_NAME, getUserId, requireAuth, type CookieConfig } from "../middlewares/session.ts";
 import { validate } from "../middlewares/validate.ts";
@@ -12,7 +12,7 @@ import { validate } from "../middlewares/validate.ts";
 const UNKNOWN_USER_HASH = "$2b$10$alF3AoRB/wLgBHApvK5dg..5IrEgmUukrlOLG9RvV3k9L6..ENFrO";
 
 // Copia campo por campo: el hash de la contraseña no puede llegar a la respuesta.
-function toSessionUser({ id, email, nombreTaller: workshopName }: Usuario): SessionUser {
+function toSessionUser({ id, email, workshopName }: SessionUser): SessionUser {
   return { id, email, workshopName };
 }
 
@@ -21,7 +21,7 @@ export function createAuthRouter(prisma: PrismaClient, cookie: CookieConfig): Ro
 
   router.post("/login", validate(loginSchema), async (req, res: Response<SessionUser>) => {
     const { email, password } = req.body;
-    const user = await prisma.usuario.findUnique({ where: { email } });
+    const user = await prisma.user.findUnique({ where: { email } });
     const passwordMatches = await compare(password, user?.passwordHash ?? UNKNOWN_USER_HASH);
     if (!user || !passwordMatches) throw new HttpError(401, "Correo o contraseña incorrectos");
 
@@ -42,7 +42,7 @@ export function createAuthRouter(prisma: PrismaClient, cookie: CookieConfig): Ro
   // Consulta la base en vez de guardar los datos en la sesión: refleja los cambios del
   // taller y detecta si fue eliminado.
   router.get("/me", requireAuth, async (req, res: Response<SessionUser>) => {
-    const user = await prisma.usuario.findUnique({ where: { id: getUserId(req) } });
+    const user = await prisma.user.findUnique({ where: { id: getUserId(req) } });
     if (!user) throw new HttpError(401, "Debes iniciar sesión");
     res.json(toSessionUser(user));
   });

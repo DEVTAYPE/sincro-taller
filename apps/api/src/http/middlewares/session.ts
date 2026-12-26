@@ -29,7 +29,7 @@ const PgStore = connectPgSimple(session);
 export function createSessionStore(pool: Pool) {
   return new PgStore({
     pool,
-    tableName: "Sesion",
+    tableName: "Session",
     // Sin esto, cada petición alargaría la sesión: debe durar 7 días desde que se inició.
     disableTouch: true,
   });

@@ -53,8 +53,8 @@ describe("sesión de un taller", () => {
 
   beforeEach(async () => {
     // Costo mínimo de bcrypt: aquí solo importa que la contraseña coincida.
-    const { id } = await prisma.usuario.create({
-      data: { email: EMAIL, passwordHash: await hash(PASSWORD, 4), nombreTaller: "Taller Ana" },
+    const { id } = await prisma.user.create({
+      data: { email: EMAIL, passwordHash: await hash(PASSWORD, 4), workshopName: "Taller Ana" },
     });
     user = { id, email: EMAIL, workshopName: "Taller Ana" };
   });
@@ -155,7 +155,7 @@ describe("sesión de un taller", () => {
       expect(response.body).toEqual({ message: "Correo o contraseña incorrectos", errors: {} });
       expect(response.headers["set-cookie"]).toBeUndefined();
     }
-    expect(await prisma.sesion.count()).toBe(0);
+    expect(await prisma.session.count()).toBe(0);
   });
 
   describe("GET /api/auth/me", () => {
@@ -168,7 +168,7 @@ describe("sesión de un taller", () => {
 
     it("con un taller eliminado: responde 401", async () => {
       const cookie = cookieFrom(await login());
-      await prisma.usuario.delete({ where: { id: user.id } });
+      await prisma.user.delete({ where: { id: user.id } });
 
       const response = await getMe(cookie);
 
@@ -187,7 +187,7 @@ describe("sesión de un taller", () => {
       // El navegador borra la cookie al recibirla vacía y ya vencida.
       expect(cookieHeader(response)).toMatch(/^session=;.*Expires=Thu, 01 Jan 1970/);
       expect((await getMe(cookie)).status).toBe(401);
-      expect(await prisma.sesion.count()).toBe(0);
+      expect(await prisma.session.count()).toBe(0);
     });
 
     it("sin sesión: responde 204", async () => {

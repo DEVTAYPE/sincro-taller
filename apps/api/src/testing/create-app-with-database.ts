@@ -20,7 +20,7 @@ export function createAppWithDatabase(cookie: CookieConfig = COOKIE): AppWithDat
 
   async function truncateTables(): Promise<void> {
     // Sin CASCADE: si una tabla nueva depende de estas, PostgreSQL falla y recuerda agregarla.
-    await pool.query('TRUNCATE "Usuario", "Pedido", "Sesion"');
+    await pool.query('TRUNCATE "User", "Order", "Session"');
   }
 
   beforeEach(truncateTables);

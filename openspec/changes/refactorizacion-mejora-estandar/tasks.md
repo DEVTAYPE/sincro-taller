@@ -30,11 +30,11 @@ Punto de partida: 32 pruebas en 5 archivos, todas correctas. Ningún grupo termi
 
 ## 4. Modelo de datos
 
-- [ ] 4.1 Cambiar primero las pruebas al modelo nuevo: tablas, columnas y estados, comparando los estados con la lista literal de la especificación y no con el enum generado. Verificar que fallan por esos nombres
-- [ ] 4.2 Pasar `schema.prisma` a inglés y borrar la migración `20261225221119_inicial`. Comprobar que el volumen solo contiene las bases del proyecto con datos de la semilla y, si hay algo más, detenerse y preguntar. Ejecutar `docker compose down -v`, autorizado por Desarrollador (taypedev), levantar la base con `docker compose up -d --wait db` y crear la migración `init`. Verificar que es la única, que existen solo `User`, `Order` y `Session` además de la tabla de Prisma, y que `prisma migrate diff` no encuentra diferencias
-- [ ] 4.3 Adaptar las consultas, la semilla y sus datos, con los estados y las claves de las medidas en inglés, y quitar la línea temporal de `workshopName`. Verificar que ejecutar `npm run db:seed` dos veces deja 2 talleres y 25 pedidos, y que las pruebas de 4.1 pasan
-- [ ] 4.4 Actualizar los estados en `CLAUDE.md`, las tablas en el diagrama 1 y todo el modelo en el diagrama 2, con las mismas comprobaciones de 3.4. Anotar en `docs/IA-LOG.md` la decisión de empezar la base de cero en vez de renombrar
-- [ ] 4.5 Verificar que `npm run build`, `typecheck`, `lint` y `test` terminan con código 0 desde la raíz en PowerShell
+- [x] 4.1 Cambiar primero las pruebas al modelo nuevo: tablas, columnas y estados, comparando los estados con la lista literal de la especificación y no con el enum generado. Verificar que fallan por esos nombres
+- [x] 4.2 Pasar `schema.prisma` a inglés y borrar la migración `20261225221119_inicial`. Comprobar que el volumen solo contiene las bases del proyecto con datos de la semilla y, si hay algo más, detenerse y preguntar. Ejecutar `docker compose down -v`, autorizado por Desarrollador (taypedev), levantar la base con `docker compose up -d --wait db` y crear la migración `init`. Verificar que es la única, que existen solo `User`, `Order` y `Session` además de la tabla de Prisma, y que `prisma migrate diff` no encuentra diferencias
+- [x] 4.3 Adaptar las consultas, la semilla y sus datos, con los estados y las claves de las medidas en inglés, y quitar la línea temporal de `workshopName`. Verificar que ejecutar `npm run db:seed` dos veces deja 2 talleres y 25 pedidos, y que las pruebas de 4.1 pasan
+- [x] 4.4 Actualizar los estados en `CLAUDE.md`, las tablas en el diagrama 1 y todo el modelo en el diagrama 2, con las mismas comprobaciones de 3.4. Anotar en `docs/IA-LOG.md` la decisión de empezar la base de cero en vez de renombrar
+- [x] 4.5 Verificar que `npm run build`, `typecheck`, `lint` y `test` terminan con código 0 desde la raíz en PowerShell
 
 ## 5. Capas de la API
 
