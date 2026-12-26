@@ -57,6 +57,7 @@ Una sola traducción por término.
 | Prenda, medidas, notas | `garment`, `measurements`, `notes` |
 | Fecha de entrega | `dueDate` |
 | Total, adelanto, saldo (en céntimos) | `totalCents`, `depositCents`, `balanceCents` |
+| Total y adelanto en soles, como texto: lo que envía el formulario | `total`, `deposit` |
 | Seguimiento | `tracking`, `trackingToken` |
 | Estado | `status`, de tipo `OrderStatus` |
 | PENDIENTE, EN_CORTE, EN_PRUEBA, LISTO, ENTREGADO | `PENDING`, `CUTTING`, `FITTING`, `READY`, `DELIVERED` |

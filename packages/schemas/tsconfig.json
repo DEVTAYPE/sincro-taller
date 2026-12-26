@@ -5,7 +5,9 @@
     "module": "NodeNext",
     "rootDir": "src",
     "outDir": "dist",
-    "declaration": true
+    "declaration": true,
+    // Los imports usan ".ts", como en la API, y tsc los emite como ".js" en dist.
+    "rewriteRelativeImportExtensions": true
   },
   "include": ["src"]
 }
