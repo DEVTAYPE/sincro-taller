@@ -46,9 +46,9 @@ Punto de partida: 32 pruebas en 5 archivos, todas correctas. Ningún grupo termi
 
 ## 6. Capas de la web
 
-- [ ] 6.1 Separar `useHealth` en `application/use-health.ts` y `HealthStatus` en `ui/organisms/health-status.tsx`, sin cambiar textos ni roles. Verificar en el navegador los estados de carga, éxito y error
-- [ ] 6.2 Agregar a `eslint.config.js` las prohibiciones entre capas de la web. Verificar que `lint` falla al importar por un momento `infrastructure` desde un organismo y `application` desde un átomo, y que pasa al deshacerlo
-- [ ] 6.3 Verificar que `npm run build`, `typecheck`, `lint` y `test` terminan con código 0 desde la raíz en PowerShell
+- [x] 6.1 Separar `useHealth` en `application/use-health.ts` y `HealthStatus` en `ui/organisms/health-status.tsx`, sin cambiar textos ni roles. Verificar en el navegador los estados de carga, éxito y error
+- [x] 6.2 Agregar a `eslint.config.js` las prohibiciones entre capas de la web. Verificar que `lint` falla al importar por un momento `infrastructure` desde un organismo y `application` desde un átomo, y que pasa al deshacerlo
+- [x] 6.3 Verificar que `npm run build`, `typecheck`, `lint` y `test` terminan con código 0 desde la raíz en PowerShell
 
 ## 7. Comprobación final
 

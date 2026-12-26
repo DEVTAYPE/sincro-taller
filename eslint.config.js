@@ -58,4 +58,8 @@ export default defineConfig(
   forbidImports("apps/api/src/application", ["**/http/**", "**/infrastructure/**", ...EXPRESS, ...DATABASE]),
   forbidImports("apps/api/src/http", ["**/infrastructure/**", ...DATABASE]),
   forbidImports("apps/api/src/infrastructure", ["**/http/**"]),
+  // Sin "/**" al final: Vite también resuelve una carpeta por su index.ts, y así queda cubierta.
+  forbidImports("apps/web/src/ui", ["**/infrastructure"]),
+  // Va después y repite infrastructure: en estos archivos reemplaza al bloque anterior.
+  forbidImports("apps/web/src/ui/{atoms,molecules,templates}", ["**/application", "**/infrastructure"]),
 );
