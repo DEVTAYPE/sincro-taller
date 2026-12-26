@@ -1,10 +1,10 @@
 import { HealthStatus } from "../organisms/health-status";
+import { PageLayout } from "../templates/page-layout";
 
 export function HealthPage() {
   return (
-    <main>
-      <h1>Sincro Taller</h1>
+    <PageLayout title="Estado del servicio">
       <HealthStatus />
-    </main>
+    </PageLayout>
   );
 }

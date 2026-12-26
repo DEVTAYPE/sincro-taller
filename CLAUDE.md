@@ -111,6 +111,9 @@ En `apps/api/src`, los imports van en un solo sentido: `http → application →
   props: tampoco importan `application`. No se prohíbe nada más: la web es más permisiva que la API.
 - Sin ports: en las pruebas, MSW reemplaza la red, así que un hook puede importar directamente
   su llamada a la API.
+- En la raíz quedan `main.tsx`, que monta la aplicación; `app.tsx`, con las rutas y los
+  proveedores, que también usan las pruebas; y `styles.css`. Las ayudas de las pruebas van en
+  `testing/`.
 - Cada carpeta nace con su primer archivo: no se crean vacías.
 
 ## Decisiones del dominio

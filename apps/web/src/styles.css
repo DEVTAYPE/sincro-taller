@@ -1,0 +1,214 @@
+:root {
+  /* Paño, tiza y cinta métrica. Cada par de texto y fondo tiene un contraste mínimo de 4.5:1. */
+  --color-ink: #1b2340;
+  --color-muted: #525c78;
+  --color-cloth: #2a3f86;
+  --color-cloth-dark: #1f2f66;
+  --color-chalk: #edf1f6;
+  --color-surface: #ffffff;
+  --color-tape: #f4c430;
+  --color-border: #737d97;
+  --color-error: #a8201a;
+  --color-error-surface: #fdeceb;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  --radius: 0.25rem;
+  --control-height: 2.75rem; /* 44 px: se puede tocar con el dedo sin fallar. */
+  --focus-ring: 0.1875rem solid var(--color-cloth);
+
+  /* Fuentes del sistema: no se descarga ninguna. */
+  --font: Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", source-sans-pro, sans-serif;
+}
+
+/* Base */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-chalk);
+  color: var(--color-ink);
+  font: 1.125rem/1.5 var(--font);
+}
+
+/* La cinta métrica del borde superior. Las marcas son fondos: no añaden nada que leer. */
+body::before {
+  content: "";
+  display: block;
+  height: 1.25rem;
+  background:
+    repeating-linear-gradient(90deg, var(--color-ink) 0 1px, transparent 1px 0.5rem) top / 100% 35% no-repeat,
+    repeating-linear-gradient(90deg, var(--color-ink) 0 2px, transparent 2px 2.5rem) top / 100% 70% no-repeat,
+    var(--color-tape);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--color-cloth);
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 0.125rem;
+}
+
+/* Página */
+
+.page {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-6);
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4) var(--space-12);
+}
+
+.page-title {
+  margin: 0;
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+/* Recibe el foco al abrir la página, pero no es un control: una marca basta para ubicarse. */
+.page-title:focus-visible {
+  outline: none;
+  text-decoration: underline 0.25rem var(--color-tape);
+  text-underline-offset: 0.25em;
+}
+
+/* Botón */
+
+.button {
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-6);
+  border: 0.125rem solid var(--color-cloth);
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button--primary {
+  background: var(--color-cloth);
+  color: var(--color-surface);
+}
+
+.button--primary:hover {
+  border-color: var(--color-cloth-dark);
+  background: var(--color-cloth-dark);
+}
+
+.button--secondary {
+  background: transparent;
+  color: var(--color-cloth);
+}
+
+.button--secondary:hover {
+  background: var(--color-surface);
+}
+
+/* Sin aclarar el color: el texto de un envío en curso debe seguir leyéndose. */
+.button[aria-disabled="true"] {
+  cursor: progress;
+}
+
+/* Campo */
+
+.form-field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.form-field label {
+  font-weight: 600;
+}
+
+.form-field__error {
+  color: var(--color-error);
+}
+
+.text-input {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+  border: 0.125rem solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: inherit;
+  /* Hereda 18 px: con menos de 16, el iPhone acerca la página al tocar el campo. */
+  font: inherit;
+}
+
+.text-input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+/* Avisos y estados */
+
+.notice {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+}
+
+.notice--error {
+  background: var(--color-error-surface);
+  color: var(--color-error);
+}
+
+.loading {
+  color: var(--color-muted);
+}
+
+.error-state {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+}
+
+/* Encabezado */
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) 0;
+}
+
+.app-header__workshop {
+  font-weight: 600;
+  /* Un nombre largo se parte en vez de ensanchar la página. */
+  overflow-wrap: anywhere;
+}
+
+.app-header .notice {
+  flex-basis: 100%;
+}
+
+/* Login */
+
+.login-form {
+  display: grid;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: 24rem;
+}
