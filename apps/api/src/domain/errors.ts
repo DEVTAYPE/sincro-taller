@@ -11,3 +11,15 @@ export class OrderNotFoundError extends Error {
     super("No encontramos el pedido");
   }
 }
+
+export class InvalidTrackingLinkError extends Error {
+  constructor() {
+    super("Este enlace no es válido");
+  }
+}
+
+export class StatusChangeNotAllowedError extends Error {
+  constructor() {
+    super("El pedido no puede pasar a ese estado");
+  }
+}

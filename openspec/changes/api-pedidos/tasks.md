@@ -29,16 +29,16 @@ Las pruebas necesitan PostgreSQL: `docker compose up -d db`. En cada grupo se es
 
 ## 3. Estado, fallo simulado y seguimiento
 
-- [ ] 3.1 Escribir las pruebas del `PATCH`: recorrido completo, saltar, retroceder, repetir y pedido entregado con 409, estado inválido con 400, sin sesión con 401 y pedido de otro taller con 404, sin cambios en la base en los casos de error. Verificar que fallan porque la ruta no existe
-- [ ] 3.2 Escribir la prueba de dos `PATCH` simultáneos con la fila bloqueada (decisión 8): una respuesta 200, una 409 y un solo avance. Verificar que falla porque la ruta no existe
-- [ ] 3.3 Implementar `previousStatus`, `advanceStatus`, `StatusChangeNotAllowedError`, el caso de uso y la ruta. Verificar que pasan 3.1 y 3.2, y que 3.2 falla si por un momento se quita el estado de origen de la condición
-- [ ] 3.4 Escribir las pruebas del fallo simulado: 500 con el cuerpo genérico y la fila idéntica, también `updatedAt`; reintento sin encabezado; encabezado en un `PUT` o con valor `0`; y encabezado ignorado sin permiso. Agregar a `config.test.ts` los valores de `ALLOW_SIMULATED_FAILURE`. Verificar que fallan las que dependen del fallo simulado
-- [ ] 3.5 Implementar `simulate-failure.ts` y la opción en `readConfig`, `createApp`, `server.ts` y las ayudas de prueba, y documentar la variable en `apps/api/.env.example`. Verificar que pasan las pruebas de 3.4
-- [ ] 3.6 Escribir las pruebas del seguimiento: los cuatro campos exactos sin sesión ni cookie, estado actualizado, 404 con token inexistente, texto cualquiera, `id` de un pedido y pedido eliminado, y ruta de solo lectura. Verificar que fallan porque la ruta no existe
-- [ ] 3.7 Implementar `isTrackingToken`, `findByTrackingToken`, `InvalidTrackingLinkError`, el caso de uso y `tracking-routes.ts`. Verificar que pasan las pruebas de 3.6
-- [ ] 3.8 Agregar el código 409 a los dos textos de errores del diagrama de arquitectura, con las mismas comprobaciones de 2.9
-- [ ] 3.9 Verificar con peticiones reales y un taller de la semilla: avance, 409, seguimiento sin cookie, y fallo simulado con la variable activada solo para ese proceso y sin ella. Comprobar que al final la base queda como al inicio
-- [ ] 3.10 Comprobación final desde una instalación limpia: `npm ci`, `build`, `typecheck`, `lint` y `test` terminan con código 0 en PowerShell. Verificar que la base de desarrollo conserva sus datos y que el puerto 3000 quedó libre
+- [x] 3.1 Escribir las pruebas del `PATCH`: recorrido completo, saltar, retroceder, repetir y pedido entregado con 409, estado inválido con 400, sin sesión con 401 y pedido de otro taller con 404, sin cambios en la base en los casos de error. Verificar que fallan porque la ruta no existe
+- [x] 3.2 Escribir la prueba de dos `PATCH` simultáneos con la fila bloqueada (decisión 8): una respuesta 200, una 409 y un solo avance. Verificar que falla porque la ruta no existe
+- [x] 3.3 Implementar `previousStatus`, `advanceStatus`, `StatusChangeNotAllowedError`, el caso de uso y la ruta. Verificar que pasan 3.1 y 3.2, y que 3.2 falla si por un momento se quita el estado de origen de la condición
+- [x] 3.4 Escribir las pruebas del fallo simulado: 500 con el cuerpo genérico y la fila idéntica, también `updatedAt`; reintento sin encabezado; encabezado en un `PUT` o con valor `0`; y encabezado ignorado sin permiso. Agregar a `config.test.ts` los valores de `ALLOW_SIMULATED_FAILURE`. Verificar que fallan las que dependen del fallo simulado
+- [x] 3.5 Implementar `simulate-failure.ts` y la opción en `readConfig`, `createApp`, `server.ts` y las ayudas de prueba, y documentar la variable en `apps/api/.env.example`. Verificar que pasan las pruebas de 3.4
+- [x] 3.6 Escribir las pruebas del seguimiento: los cuatro campos exactos sin sesión ni cookie, estado actualizado, 404 con token inexistente, texto cualquiera, `id` de un pedido y pedido eliminado, y ruta de solo lectura. Verificar que fallan porque la ruta no existe
+- [x] 3.7 Implementar `isTrackingToken`, `findByTrackingToken`, `InvalidTrackingLinkError`, el caso de uso y `tracking-routes.ts`. Verificar que pasan las pruebas de 3.6
+- [x] 3.8 Agregar el código 409 a los dos textos de errores del diagrama de arquitectura, con las mismas comprobaciones de 2.9
+- [x] 3.9 Verificar con peticiones reales y un taller de la semilla: avance, 409, seguimiento sin cookie, y fallo simulado con la variable activada solo para ese proceso y sin ella. Comprobar que al final la base queda como al inicio
+- [x] 3.10 Comprobación final desde una instalación limpia: `npm ci`, `build`, `typecheck`, `lint` y `test` terminan con código 0 en PowerShell. Verificar que la base de desarrollo conserva sus datos y que el puerto 3000 quedó libre
 
 ## Workflow follow-up
 

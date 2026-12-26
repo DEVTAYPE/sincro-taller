@@ -16,12 +16,13 @@ export interface AppWithDatabase {
 
 interface Options {
   cookie?: CookieConfig;
+  allowSimulatedFailure?: boolean;
 }
 
 const COOKIE: CookieConfig = { secret: "solo-para-pruebas", secure: false };
 
 // Se llama dentro de un describe: cada uno de sus casos empieza con las tablas vacías.
-export function createAppWithDatabase({ cookie = COOKIE }: Options = {}): AppWithDatabase {
+export function createAppWithDatabase({ cookie = COOKIE, allowSimulatedFailure = false }: Options = {}): AppWithDatabase {
   const { pool, prisma, close } = createConnection(inject("testDatabaseUrl"));
   const sessionStore = createSessionStore(pool);
 
@@ -42,6 +43,7 @@ export function createAppWithDatabase({ cookie = COOKIE }: Options = {}): AppWit
       orders: createPrismaOrderRepository(prisma),
       sessionStore,
       cookie,
+      allowSimulatedFailure,
     }),
     prisma,
     truncateTables,

@@ -1,4 +1,11 @@
-import { orderQuerySchema, type OrderInput, type OrderListResponse, type OrderResponse } from "@sincro/schemas";
+import {
+  orderQuerySchema,
+  type OrderInput,
+  type OrderListResponse,
+  type OrderResponse,
+  type StatusChangeInput,
+  type TrackingResponse,
+} from "@sincro/schemas";
 import type { Request, Response } from "express";
 import type { OrderService } from "../../application/order-service.ts";
 import { getUserId } from "../middlewares/require-auth.ts";
@@ -32,6 +39,15 @@ export function createOrderController({ orderService }: { orderService: OrderSer
     delete: async (req: Request<OrderParams>, res: Response): Promise<void> => {
       await orderService.delete({ userId: getUserId(req), id: req.params.id });
       res.status(204).end();
+    },
+
+    advanceStatus: async (req: Request<OrderParams, OrderResponse, StatusChangeInput>, res: Response<OrderResponse>): Promise<void> => {
+      res.json(await orderService.advanceStatus({ userId: getUserId(req), id: req.params.id, status: req.body.status }));
+    },
+
+    // Sin getUserId: es la única consulta pública.
+    track: async (req: Request<{ token: string }>, res: Response<TrackingResponse>): Promise<void> => {
+      res.json(await orderService.track(req.params.token));
     },
   };
 }

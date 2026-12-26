@@ -58,5 +58,15 @@ export function createPrismaOrderRepository(prisma: PrismaClient): OrderReposito
       const { count } = await prisma.order.deleteMany({ where: { id, userId } });
       return count > 0;
     },
+    // Es un solo UPDATE: si dos coinciden, PostgreSQL hace esperar al segundo y vuelve a evaluar
+    // su condición, que ya no se cumple.
+    advanceStatus: async ({ userId, id, from, to }) => {
+      const [row] = await prisma.order.updateManyAndReturn({ where: { id, userId, status: from }, data: { status: to } });
+      return row ? toOrder(row) : null;
+    },
+    findByTrackingToken: async (trackingToken) => {
+      const row = await prisma.order.findUnique({ where: { trackingToken } });
+      return row && toOrder(row);
+    },
   };
 }

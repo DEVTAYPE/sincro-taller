@@ -17,3 +17,19 @@ describe("COOKIE_SECURE", () => {
     expect(() => readConfig({ ...REQUIRED_VARIABLES, COOKIE_SECURE: "TRUE" })).toThrow("COOKIE_SECURE debe ser true o false");
   });
 });
+
+describe("ALLOW_SIMULATED_FAILURE", () => {
+  it.each([
+    { value: "true", allowed: true },
+    { value: "false", allowed: false },
+    { value: undefined, allowed: false },
+  ])("con $value: permitido es $allowed", ({ value, allowed }) => {
+    expect(readConfig({ ...REQUIRED_VARIABLES, ALLOW_SIMULATED_FAILURE: value }).allowSimulatedFailure).toBe(allowed);
+  });
+
+  it.each(["TRUE", "1"])("con %s: no arranca y dice cuál es la variable", (value) => {
+    expect(() => readConfig({ ...REQUIRED_VARIABLES, ALLOW_SIMULATED_FAILURE: value })).toThrow(
+      "ALLOW_SIMULATED_FAILURE debe ser true o false",
+    );
+  });
+});

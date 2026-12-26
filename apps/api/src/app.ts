@@ -11,16 +11,18 @@ import { errorHandler, notFoundHandler } from "./http/middlewares/error-handler.
 import { createSessionMiddleware, type CookieConfig } from "./http/middlewares/session.ts";
 import { createAuthRouter } from "./http/routes/auth-routes.ts";
 import { createOrderRouter } from "./http/routes/order-routes.ts";
+import { createTrackingRouter } from "./http/routes/tracking-routes.ts";
 
 export interface Dependencies {
   users: UserRepository;
   orders: OrderRepository;
   sessionStore: Store;
   cookie: CookieConfig;
+  allowSimulatedFailure: boolean;
 }
 
 // Función y no instancia: cada prueba crea su propia app con sus dependencias, sin abrir un puerto.
-export function createApp({ users, orders, sessionStore, cookie }: Dependencies): Express {
+export function createApp({ users, orders, sessionStore, cookie, allowSimulatedFailure }: Dependencies): Express {
   const app = express();
 
   // Antes de la sesión: debe responder aunque la base de datos no esté disponible.
@@ -32,8 +34,9 @@ export function createApp({ users, orders, sessionStore, cookie }: Dependencies)
   const authService = createAuthService({ users });
   app.use("/api/auth", createAuthRouter(createAuthController({ authService, cookie })));
 
-  const orderService = createOrderService({ orders });
-  app.use("/api/orders", createOrderRouter(createOrderController({ orderService })));
+  const orderController = createOrderController({ orderService: createOrderService({ orders }) });
+  app.use("/api/orders", createOrderRouter(orderController, { allowSimulatedFailure }));
+  app.use("/api/tracking", createTrackingRouter(orderController));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

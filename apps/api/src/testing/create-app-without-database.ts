@@ -19,5 +19,6 @@ export function createAppWithoutDatabase(url = UNREACHABLE_URL): Express {
     orders: createPrismaOrderRepository(prisma),
     sessionStore: new session.MemoryStore(),
     cookie: { secret: "solo-para-pruebas", secure: false },
+    allowSimulatedFailure: false,
   });
 }

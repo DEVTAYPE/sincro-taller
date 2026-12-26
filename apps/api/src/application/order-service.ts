@@ -1,7 +1,16 @@
-import { solesToCents, type OrderInput, type OrderListResponse, type OrderQuery, type OrderResponse } from "@sincro/schemas";
-import { OrderNotFoundError } from "../domain/errors.ts";
+import {
+  solesToCents,
+  type OrderInput,
+  type OrderListResponse,
+  type OrderQuery,
+  type OrderResponse,
+  type OrderStatus,
+  type TrackingResponse,
+} from "@sincro/schemas";
+import { InvalidTrackingLinkError, OrderNotFoundError, StatusChangeNotAllowedError } from "../domain/errors.ts";
+import { previousStatus } from "../domain/order-status.ts";
 import { calculateBalance, type Order, type OrderDetails } from "../domain/order.ts";
-import { generateTrackingToken } from "../domain/tracking-token.ts";
+import { generateTrackingToken, isTrackingToken } from "../domain/tracking-token.ts";
 import type { OrderKey, OrderRepository } from "./ports/order-repository.ts";
 
 export interface OrderService {
@@ -10,6 +19,8 @@ export interface OrderService {
   create: (input: { userId: string; order: OrderInput }) => Promise<OrderResponse>;
   update: (input: OrderKey & { order: OrderInput }) => Promise<OrderResponse>;
   delete: (key: OrderKey) => Promise<void>;
+  advanceStatus: (input: OrderKey & { status: OrderStatus }) => Promise<OrderResponse>;
+  track: (trackingToken: string) => Promise<TrackingResponse>;
 }
 
 const PAGE_SIZE = 10;
@@ -33,6 +44,16 @@ function toOrderResponse(order: Order): OrderResponse {
     status: order.status,
     trackingToken: order.trackingToken,
     notes: order.notes,
+  };
+}
+
+// Lo único que ve el cliente final. También copia campo por campo, por el mismo motivo.
+function toTrackingResponse(order: Order): TrackingResponse {
+  return {
+    garment: order.garment,
+    status: order.status,
+    dueDate: order.dueDate,
+    balanceCents: calculateBalance(order),
   };
 }
 
@@ -61,6 +82,19 @@ export function createOrderService({ orders }: { orders: OrderRepository }): Ord
     },
     delete: async (key) => {
       if (!(await orders.delete(key))) throw new OrderNotFoundError();
+    },
+    advanceStatus: async ({ userId, id, status }) => {
+      const from = previousStatus(status);
+      const advanced = from && (await orders.advanceStatus({ userId, id, from, to: status }));
+      if (advanced) return toOrderResponse(advanced);
+      // No avanzó: esta lectura solo decide qué responder, porque el cambio ya se descartó.
+      if (!(await orders.findById({ userId, id }))) throw new OrderNotFoundError();
+      throw new StatusChangeNotAllowedError();
+    },
+    track: async (trackingToken) => {
+      const order = isTrackingToken(trackingToken) ? await orders.findByTrackingToken(trackingToken) : null;
+      if (!order) throw new InvalidTrackingLinkError();
+      return toTrackingResponse(order);
     },
   };
 }

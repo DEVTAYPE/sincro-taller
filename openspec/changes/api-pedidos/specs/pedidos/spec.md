@@ -7,10 +7,10 @@ Permite que un taller registre, consulte, busque, corrija y elimine sus pedidos,
 ## ADDED Requirements
 
 ### Requirement: Pedidos solo con sesión
-Todas las rutas de `/api/orders` SHALL exigir una sesión válida antes de revisar los datos enviados.
+Todas las rutas de `/api/orders` SHALL exigir una sesión válida antes de validar los datos enviados. Un cuerpo que no se puede leer, como un JSON mal formado, se rechaza antes de comprobar la sesión, con el error que describe `errores-de-la-api`.
 
 #### Scenario: Petición sin sesión
-- **WHEN** un cliente sin sesión usa cualquiera de las rutas de `/api/orders`, con datos válidos o inválidos
+- **WHEN** un cliente sin sesión usa cualquiera de las rutas de `/api/orders`, con datos válidos o inválidos en un cuerpo que se puede leer
 - **THEN** responde 401 con «Debes iniciar sesión» y no modifica ningún pedido
 
 ### Requirement: Aislamiento entre talleres

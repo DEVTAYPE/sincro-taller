@@ -1,6 +1,11 @@
 import type { ErrorResponse } from "@sincro/schemas";
 import type { ErrorRequestHandler, RequestHandler, Response } from "express";
-import { InvalidCredentialsError, OrderNotFoundError } from "../../domain/errors.ts";
+import {
+  InvalidCredentialsError,
+  InvalidTrackingLinkError,
+  OrderNotFoundError,
+  StatusChangeNotAllowedError,
+} from "../../domain/errors.ts";
 import { HttpError } from "../http-error.ts";
 
 // Express marca con un "status" 4xx las peticiones que no puede leer: JSON mal formado,
@@ -20,7 +25,8 @@ function toHttpError(error: unknown): HttpError {
   if (error instanceof HttpError) return error;
   // Los servicios no conocen HTTP: aquí se decide el código de cada uno de sus errores.
   if (error instanceof InvalidCredentialsError) return new HttpError(401, error.message);
-  if (error instanceof OrderNotFoundError) return new HttpError(404, error.message);
+  if (error instanceof OrderNotFoundError || error instanceof InvalidTrackingLinkError) return new HttpError(404, error.message);
+  if (error instanceof StatusChangeNotAllowedError) return new HttpError(409, error.message);
   if (isUnreadableRequest(error)) {
     return new HttpError(error.status, "No pudimos leer los datos enviados");
   }
