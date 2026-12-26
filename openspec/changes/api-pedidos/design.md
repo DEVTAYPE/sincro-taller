@@ -161,7 +161,7 @@ El seguimiento usa el mismo servicio y controlador, pero su propio enrutador: el
 ### 12. Pruebas
 
 - **`packages/schemas` recibe Vitest.** Sus reglas son funciones puras y no necesitan base de datos. Para no compilar las pruebas en `dist`, usa `tsconfig.build.json`, como la API.
-- **Rutas con Supertest y la base de pruebas.** Los mensajes se comparan con el texto literal de la especificación y con los del esquema.
+- **Rutas con Supertest y la base de pruebas.** Los mensajes se comparan con el texto literal de la especificación y con los del esquema. `schemaMessages` pasa de la prueba del login a `testing/`, para usarla también aquí.
 - **`logInWorkshop`** en `testing/` crea un taller e inicia sesión con `request.agent`, que conserva la cookie.
 - **`createAppWithDatabase`** pasa a recibir `{ cookie, allowSimulatedFailure }`. Cambia una llamada en `auth-routes.test.ts`.
 

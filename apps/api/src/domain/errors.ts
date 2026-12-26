@@ -4,3 +4,10 @@ export class InvalidCredentialsError extends Error {
     super("Correo o contraseña incorrectos");
   }
 }
+
+// Es el mismo si el pedido es de otro taller: distinguirlo revelaría que existe.
+export class OrderNotFoundError extends Error {
+  constructor() {
+    super("No encontramos el pedido");
+  }
+}

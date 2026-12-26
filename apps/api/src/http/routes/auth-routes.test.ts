@@ -4,16 +4,11 @@ import request, { type Response } from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createAppWithDatabase } from "../../testing/create-app-with-database.ts";
 import { createAppWithoutDatabase } from "../../testing/create-app-without-database.ts";
+import { schemaMessages } from "../../testing/schema-messages.ts";
 
 const EMPTY_EMAIL = "Ingresa tu correo";
 const INVALID_EMAIL = "Ingresa un correo válido";
 const EMPTY_PASSWORD = "Ingresa tu contraseña";
-
-// Lo mismo que verá el formulario, que valida con este esquema.
-function schemaMessages(data: unknown): Record<string, string> {
-  const issues = loginSchema.safeParse(data).error?.issues ?? [];
-  return Object.fromEntries(issues.map(({ path, message }) => [path.join("."), message]));
-}
 
 describe("POST /api/auth/login con datos inválidos", () => {
   it.each([
@@ -25,7 +20,7 @@ describe("POST /api/auth/login con datos inválidos", () => {
 
     expect(response.status).toBe(400);
     expect(response.body).toEqual({ message: "Revisa los datos ingresados", errors });
-    expect(response.body.errors).toEqual(schemaMessages(data));
+    expect(response.body.errors).toEqual(schemaMessages(loginSchema, data));
     expect(errorResponseSchema.safeParse(response.body).success).toBe(true);
     expect(response.headers["set-cookie"]).toBeUndefined();
   });
@@ -34,7 +29,7 @@ describe("POST /api/auth/login con datos inválidos", () => {
     const response = await request(createAppWithoutDatabase()).post("/api/auth/login");
 
     expect(response.status).toBe(400);
-    expect(response.body.errors).toEqual(schemaMessages({}));
+    expect(response.body.errors).toEqual(schemaMessages(loginSchema, {}));
   });
 });
 
@@ -42,7 +37,7 @@ describe("sesión de un taller", () => {
   const { app, prisma } = createAppWithDatabase();
   // Solo comparte con la primera la base de datos: equivale a la API después de reiniciarla.
   const { app: restartedApp } = createAppWithDatabase();
-  const { app: secureApp } = createAppWithDatabase({ secret: "solo-para-pruebas", secure: true });
+  const { app: secureApp } = createAppWithDatabase({ cookie: { secret: "solo-para-pruebas", secure: true } });
 
   const EMAIL = "ana@taller.test";
   const PASSWORD = "clave-de-ana";

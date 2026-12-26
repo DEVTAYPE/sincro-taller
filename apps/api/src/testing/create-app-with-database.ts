@@ -4,6 +4,7 @@ import { createApp } from "../app.ts";
 import type { CookieConfig } from "../http/middlewares/session.ts";
 import { createConnection } from "../infrastructure/database/connection.ts";
 import type { PrismaClient } from "../infrastructure/database/generated/client.ts";
+import { createPrismaOrderRepository } from "../infrastructure/database/prisma-order-repository.ts";
 import { createPrismaUserRepository } from "../infrastructure/database/prisma-user-repository.ts";
 import { createSessionStore } from "../infrastructure/database/session-store.ts";
 
@@ -13,10 +14,14 @@ export interface AppWithDatabase {
   truncateTables: () => Promise<void>;
 }
 
+interface Options {
+  cookie?: CookieConfig;
+}
+
 const COOKIE: CookieConfig = { secret: "solo-para-pruebas", secure: false };
 
 // Se llama dentro de un describe: cada uno de sus casos empieza con las tablas vacías.
-export function createAppWithDatabase(cookie: CookieConfig = COOKIE): AppWithDatabase {
+export function createAppWithDatabase({ cookie = COOKIE }: Options = {}): AppWithDatabase {
   const { pool, prisma, close } = createConnection(inject("testDatabaseUrl"));
   const sessionStore = createSessionStore(pool);
 
@@ -32,7 +37,12 @@ export function createAppWithDatabase(cookie: CookieConfig = COOKIE): AppWithDat
   });
 
   return {
-    app: createApp({ users: createPrismaUserRepository(prisma), sessionStore, cookie }),
+    app: createApp({
+      users: createPrismaUserRepository(prisma),
+      orders: createPrismaOrderRepository(prisma),
+      sessionStore,
+      cookie,
+    }),
     prisma,
     truncateTables,
   };
