@@ -67,7 +67,7 @@ Nombres que ya se usan en varios archivos:
 
 ### 3. Archivos en minúsculas y con guiones
 
-También los componentes: `health-page.tsx` exporta `HealthPage`. Se aceptan sufijos con punto (`.test.ts`, `.config.ts`). Quedan fuera `CLAUDE.md`, `IA-LOG.md`, el código generado y las carpetas de migraciones, cuyo nombre pone Prisma.
+También los componentes: `health-page.tsx` exporta `HealthPage`. Se aceptan sufijos con punto (`.test.ts`, `.config.ts`). Quedan fuera `CLAUDE.md`, `IA-LOG.md`, los hooks y agentes de `.claude/`, el código generado y las carpetas de migraciones, cuyo nombre pone Prisma.
 
 | Hoy, en `apps/api/src` | Queda en |
 | --- | --- |
@@ -135,7 +135,7 @@ apps/api/src/
 - **El controlador declara el tipo del cuerpo** (`Request<Request["params"], SessionUser, LoginInput>`) y la ruta lo llama desde una función, `(req, res) => controller.login(req, res)`. Si valida con otro esquema, no compila. Pasar `controller.login` directamente acepta un esquema al que le faltan campos: se vio al aplicar el grupo 5, porque el prototipo solo probó uno totalmente distinto.
 - **`config.ts` queda en la raíz** porque reúne opciones de varias capas.
 
-Para los pedidos se fija una regla: todo método de su repositorio exige `userId`. Así, una consulta que olvide el taller no compila. La única excepción es el seguimiento, que la arquitectura define como público: no tiene sesión y busca por su token. Lo confirmó Desarrollador (taypedev).
+Para los pedidos se fija una regla: todo método de su repositorio recibe `userId` en un objeto y lo desestructura en el parámetro, `findById: ({ userId, id }) => …`. El compilador detecta que se llame sin el taller, pero no que la consulta lo ignore. Con parámetros sueltos, `(userId, id)`, ignorarlo pasa `typecheck` y `lint`; desestructurado, falla el lint. Que filtre bien lo demuestra una prueba con dos talleres. La única excepción es el seguimiento, que la arquitectura define como público: no tiene sesión y busca por su token. Lo confirmó Desarrollador (taypedev).
 
 *Alternativa:* una carpeta por función (`modules/auth/`, `modules/orders/`) con sus capas dentro. Conviene con muchas funciones; aquí serían tres módulos con cuatro carpetas cada uno.
 
@@ -163,6 +163,8 @@ apps/web/src/
 Este cambio reparte lo que existe: `ui/pages/health-page.tsx`, `ui/organisms/health-status.tsx`, `application/use-health.ts` e `infrastructure/health-api.ts`.
 
 Aquí no hay ports. En las pruebas, MSW reemplaza la red, así que un hook puede importar directamente su llamada a la API.
+
+ESLint solo protege `ui`. Prohibir también las direcciones contrarias entre las demás capas, como en la API, se descartó: Desarrollador (taypedev) prefiere que el frontend sea un poco permisivo.
 
 ### 6. ESLint vigila nombres y capas
 

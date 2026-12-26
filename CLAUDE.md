@@ -40,8 +40,8 @@ técnico: núcleo completo en una función pequeña antes que muchas pantallas.
   traducir: `/pedidos?status=&q=&page=`.
 - Archivos y carpetas van en minúsculas y con guiones, también los componentes:
   `health-page.tsx` exporta `HealthPage`. Se aceptan sufijos con punto (`.test.ts`, `.config.ts`).
-- Excepciones: `CLAUDE.md`, `IA-LOG.md`, el código generado y las carpetas de migraciones,
-  cuyo nombre pone Prisma.
+- Excepciones: `CLAUDE.md`, `IA-LOG.md`, los hooks y agentes de `.claude/`, el código generado
+  y las carpetas de migraciones, cuyo nombre pone Prisma.
 - ESLint vigila los nombres de archivo y los imports entre capas. El idioma no lo distingue:
   se revisa en el diff con el glosario.
 
@@ -88,8 +88,10 @@ En `apps/api/src`, los imports van en un solo sentido: `http → application →
 - `createApp` recibe los repositorios ya construidos y arma servicios y controladores.
 - El controlador declara el tipo del cuerpo y la ruta lo llama desde una función,
   `(req, res) => controller.login(req, res)`: si valida con otro esquema, no compila.
-- Todo método del repositorio de pedidos exige `userId`: así, una consulta que olvide el
-  taller no compila. Solo el seguimiento público, que no tiene sesión, busca por su token.
+- Todo método del repositorio de pedidos recibe `userId` en un objeto y lo desestructura en el
+  parámetro: `findById: ({ userId, id }) => …`. Llamarlo sin el taller no compila, y si la
+  consulta no lo usa, falla el lint. Que filtre bien lo demuestra una prueba con dos talleres.
+  Solo el seguimiento público, que no tiene sesión, busca por su token.
 
 ## Capas de la web
 
@@ -105,7 +107,7 @@ En `apps/api/src`, los imports van en un solo sentido: `http → application →
 | `infrastructure/` | Llamadas a la API, que comprueban la respuesta con el esquema compartido |
 
 - `ui` no importa `infrastructure`. Además, `atoms`, `molecules` y `templates` solo reciben
-  props: tampoco importan `application`.
+  props: tampoco importan `application`. No se prohíbe nada más: la web es más permisiva que la API.
 - Sin ports: en las pruebas, MSW reemplaza la red, así que un hook puede importar directamente
   su llamada a la API.
 - Cada carpeta nace con su primer archivo: no se crean vacías.

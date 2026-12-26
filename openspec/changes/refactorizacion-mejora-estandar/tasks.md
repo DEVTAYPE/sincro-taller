@@ -46,15 +46,15 @@ Punto de partida: 32 pruebas en 5 archivos, todas correctas. Ningún grupo termi
 
 ## 6. Capas de la web
 
-- [x] 6.1 Separar `useHealth` en `application/use-health.ts` y `HealthStatus` en `ui/organisms/health-status.tsx`, sin cambiar textos ni roles. Verificar en el navegador los estados de carga, éxito y error
+- [x] 6.1 Separar `useHealth` en `application/use-health.ts` y `HealthStatus` en `ui/organisms/health-status.tsx`, sin cambiar textos ni roles. Verificar en el navegador los estados de carga, éxito y error, también con respuestas de forma inesperada: `{ "status": "otro" }`, el contrato anterior y texto que no es JSON
 - [x] 6.2 Agregar a `eslint.config.js` las prohibiciones entre capas de la web. Verificar que `lint` falla al importar por un momento `infrastructure` desde un organismo y `application` desde un átomo, y que pasa al deshacerlo
 - [x] 6.3 Verificar que `npm run build`, `typecheck`, `lint` y `test` terminan con código 0 desde la raíz en PowerShell
 
 ## 7. Comprobación final
 
-- [ ] 7.1 Buscar los nombres anteriores en el código, los scripts, `CLAUDE.md` y los diagramas. Verificar que solo quedan en `openspec/` y en las excepciones de la decisión 1
-- [ ] 7.2 Verificar desde una instalación limpia que `npm ci`, `build`, `typecheck`, `lint` y `test` terminan con código 0 en PowerShell, con 32 pruebas o más
-- [ ] 7.3 Con `npm run dev` y un taller de la semilla, verificar login, `/api/auth/me`, logout y la página de salud. Cerrar los servidores y confirmar que los puertos 3000 y 5173 quedaron libres
+- [x] 7.1 Buscar los nombres anteriores en el código, los scripts, `CLAUDE.md` y los diagramas. Verificar que solo quedan en `openspec/` y en las excepciones de la decisión 1
+- [x] 7.2 Verificar desde una instalación limpia que `npm ci`, `build`, `typecheck`, `lint` y `test` terminan con código 0 en PowerShell, con 32 pruebas o más
+- [x] 7.3 Con `npm run dev` y un taller de la semilla, verificar login, `/api/auth/me`, logout y la página de salud. Cerrar los servidores y confirmar que los puertos 3000 y 5173 quedaron libres
 
 ## Workflow follow-up
 
