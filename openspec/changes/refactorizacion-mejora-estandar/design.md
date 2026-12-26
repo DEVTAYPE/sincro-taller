@@ -135,7 +135,7 @@ apps/api/src/
 - **El controlador declara el tipo del cuerpo** (`Request<Request["params"], SessionUser, LoginInput>`). Si la ruta valida con otro esquema, no compila; se comprobó en el prototipo.
 - **`config.ts` queda en la raíz** porque reúne opciones de varias capas.
 
-Para los pedidos se fija una regla: todo método de su repositorio exige `userId`. Así, una consulta que olvide el taller no compila.
+Para los pedidos se fija una regla: todo método de su repositorio exige `userId`. Así, una consulta que olvide el taller no compila. La única excepción es el seguimiento, que la arquitectura define como público: no tiene sesión y busca por su token. Lo confirmó Desarrollador (taypedev).
 
 *Alternativa:* una carpeta por función (`modules/auth/`, `modules/orders/`) con sus capas dentro. Conviene con muchas funciones; aquí serían tres módulos con cuatro carpetas cada uno.
 

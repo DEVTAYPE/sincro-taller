@@ -1,34 +1,34 @@
-import type { RespuestaSalud } from "@sincro/schemas";
+import type { HealthResponse } from "@sincro/schemas";
 import express, { type Express, type Response } from "express";
 import type { Store } from "express-session";
-import { manejoErrores, rutaNoEncontrada } from "./http/middlewares/error-handler.ts";
-import { crearSesion, type ConfiguracionCookie } from "./http/middlewares/session.ts";
-import { crearRutasAuth } from "./http/routes/auth-routes.ts";
+import { errorHandler, notFoundHandler } from "./http/middlewares/error-handler.ts";
+import { createSessionMiddleware, type CookieConfig } from "./http/middlewares/session.ts";
+import { createAuthRouter } from "./http/routes/auth-routes.ts";
 import type { PrismaClient } from "./infrastructure/database/generated/client.ts";
 
-export interface Dependencias {
+export interface Dependencies {
   prisma: PrismaClient;
-  almacenSesiones: Store;
-  cookie: ConfiguracionCookie;
+  sessionStore: Store;
+  cookie: CookieConfig;
 }
 
 // Función y no instancia: cada prueba crea su propia app con sus dependencias, sin abrir un puerto.
-export function crearApp({ prisma, almacenSesiones, cookie }: Dependencias): Express {
+export function createApp({ prisma, sessionStore, cookie }: Dependencies): Express {
   const app = express();
 
   // Antes de la sesión: debe responder aunque la base de datos no esté disponible.
-  // Response<RespuestaSalud> hace que un cuerpo fuera del contrato no compile.
-  app.get("/api/salud", (_req, res: Response<RespuestaSalud>) => {
+  // Response<HealthResponse> hace que un cuerpo fuera del contrato no compile.
+  app.get("/api/salud", (_req, res: Response<HealthResponse>) => {
     res.json({ estado: "ok" });
   });
 
   app.use(express.json());
-  app.use(crearSesion(almacenSesiones, cookie));
+  app.use(createSessionMiddleware(sessionStore, cookie));
 
-  app.use("/api/auth", crearRutasAuth(prisma, cookie));
+  app.use("/api/auth", createAuthRouter(prisma, cookie));
 
-  app.use(rutaNoEncontrada);
-  app.use(manejoErrores);
+  app.use(notFoundHandler);
+  app.use(errorHandler);
 
   return app;
 }

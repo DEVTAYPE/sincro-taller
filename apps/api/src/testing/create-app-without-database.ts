@@ -1,19 +1,19 @@
 import type { Express } from "express";
 import session from "express-session";
-import { crearApp } from "../app.ts";
-import { crearConexion } from "../infrastructure/database/connection.ts";
+import { createApp } from "../app.ts";
+import { createConnection } from "../infrastructure/database/connection.ts";
 
 // En el puerto 1 no hay ningún servidor: la conexión se rechaza al instante.
-const URL_APAGADA = "postgresql://nadie@localhost:1/ninguna";
+const UNREACHABLE_URL = "postgresql://nadie@localhost:1/ninguna";
 // Más corto que el real, para no esperar segundos en cada prueba.
-const LIMITE_MS = 300;
+const TIMEOUT_MS = 300;
 
 // La conexión es perezosa: solo falla si la ruta llega a consultar la base. Así estas
 // pruebas también demuestran que la respuesta no depende de ella.
-export function crearAppSinBase(url = URL_APAGADA): Express {
-  return crearApp({
-    prisma: crearConexion(url, LIMITE_MS).prisma,
-    almacenSesiones: new session.MemoryStore(),
-    cookie: { secreto: "solo-para-pruebas", segura: false },
+export function createAppWithoutDatabase(url = UNREACHABLE_URL): Express {
+  return createApp({
+    prisma: createConnection(url, TIMEOUT_MS).prisma,
+    sessionStore: new session.MemoryStore(),
+    cookie: { secret: "solo-para-pruebas", secure: false },
   });
 }

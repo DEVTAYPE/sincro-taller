@@ -5,36 +5,36 @@ import type { TestProject } from "vitest/node";
 
 declare module "vitest" {
   export interface ProvidedContext {
-    urlBaseDePruebas: string;
+    testDatabaseUrl: string;
   }
 }
 
-const AYUDA = "Revisa apps/api/.env con la ayuda de .env.example.";
+const HELP = "Revisa apps/api/.env con la ayuda de .env.example.";
 
 // Con una URL inválida devuelve undefined: el error de new URL() mostraría la contraseña.
-function nombreDeLaBase(url = ""): string | undefined {
+function databaseName(url = ""): string | undefined {
   return URL.canParse(url) ? decodeURIComponent(new URL(url).pathname.slice(1)) : undefined;
 }
 
 // Las pruebas vacían las tablas: antes de conectarse hay que descartar la base de desarrollo.
-function leerUrlDePruebas({ DATABASE_URL, DATABASE_URL_TEST }: NodeJS.ProcessEnv): string {
-  if (!DATABASE_URL_TEST) throw new Error(`Falta DATABASE_URL_TEST. ${AYUDA}`);
+function readTestDatabaseUrl({ DATABASE_URL, DATABASE_URL_TEST }: NodeJS.ProcessEnv): string {
+  if (!DATABASE_URL_TEST) throw new Error(`Falta DATABASE_URL_TEST. ${HELP}`);
 
-  const nombre = nombreDeLaBase(DATABASE_URL_TEST);
-  if (!nombre?.endsWith("_test")) {
-    throw new Error(`DATABASE_URL_TEST debe apuntar a una base cuyo nombre termine en _test: las pruebas borran su contenido. ${AYUDA}`);
+  const name = databaseName(DATABASE_URL_TEST);
+  if (!name?.endsWith("_test")) {
+    throw new Error(`DATABASE_URL_TEST debe apuntar a una base cuyo nombre termine en _test: las pruebas borran su contenido. ${HELP}`);
   }
   // Se comparan los nombres y no las URL completas: localhost y 127.0.0.1 son el mismo servidor.
-  if (nombre === nombreDeLaBase(DATABASE_URL)) {
-    throw new Error(`DATABASE_URL_TEST y DATABASE_URL usan el mismo nombre de base: las pruebas borrarían tus datos. ${AYUDA}`);
+  if (name === databaseName(DATABASE_URL)) {
+    throw new Error(`DATABASE_URL_TEST y DATABASE_URL usan el mismo nombre de base: las pruebas borrarían tus datos. ${HELP}`);
   }
   return DATABASE_URL_TEST;
 }
 
 // Usa el mismo comando que la base de desarrollo. Prisma crea la base si no existe.
-function migrar(url: string, carpeta: string): void {
+function migrate(url: string, directory: string): void {
   const { status, stdout, stderr } = spawnSync("npm run db:migrate", {
-    cwd: carpeta,
+    cwd: directory,
     // prisma.config.ts respeta las variables ya definidas: esta gana a la del .env.
     env: { ...process.env, DATABASE_URL: url },
     encoding: "utf8",
@@ -43,21 +43,21 @@ function migrar(url: string, carpeta: string): void {
   });
   if (status === 0) return;
 
-  const salida = `${stdout}${stderr}`;
+  const output = `${stdout}${stderr}`;
   // P1001: Prisma no pudo llegar al servidor.
-  if (salida.includes("P1001")) {
+  if (output.includes("P1001")) {
     throw new Error("PostgreSQL no responde y las pruebas lo necesitan. Levántalo con: docker compose up -d db");
   }
-  throw new Error(`No se pudieron aplicar las migraciones en la base de pruebas.\n${salida}`);
+  throw new Error(`No se pudieron aplicar las migraciones en la base de pruebas.\n${output}`);
 }
 
 // Vitest la ejecuta una vez, antes de todos los archivos. Si falla, no corre ninguna prueba.
-export default function prepararBase(proyecto: TestProject): void {
-  const carpeta = proyecto.config.root;
-  const archivoEnv = join(carpeta, ".env");
-  if (existsSync(archivoEnv)) process.loadEnvFile(archivoEnv);
+export default function prepareDatabase(project: TestProject): void {
+  const directory = project.config.root;
+  const envFile = join(directory, ".env");
+  if (existsSync(envFile)) process.loadEnvFile(envFile);
 
-  const url = leerUrlDePruebas(process.env);
-  migrar(url, carpeta);
-  proyecto.provide("urlBaseDePruebas", url);
+  const url = readTestDatabaseUrl(process.env);
+  migrate(url, directory);
+  project.provide("testDatabaseUrl", url);
 }

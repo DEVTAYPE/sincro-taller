@@ -2,32 +2,32 @@ import connectPgSimple from "connect-pg-simple";
 import type { CookieOptions, Request, RequestHandler } from "express";
 import session, { type Store } from "express-session";
 import type { Pool } from "pg";
-import { ErrorHttp } from "./error-handler.ts";
+import { HttpError } from "./error-handler.ts";
 
 declare module "express-session" {
   interface SessionData {
-    usuarioId: string;
+    userId: string;
   }
 }
 
-export interface ConfiguracionCookie {
-  secreto: string;
-  segura: boolean;
+export interface CookieConfig {
+  secret: string;
+  secure: boolean;
 }
 
-export const NOMBRE_COOKIE = "sesion";
-const SIETE_DIAS_MS = 7 * 24 * 60 * 60 * 1000;
+export const COOKIE_NAME = "sesion";
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
 // Los comparten la sesión y el logout: el navegador solo borra la cookie si coinciden.
-export function atributosCookie({ segura }: ConfiguracionCookie) {
-  return { path: "/", httpOnly: true, sameSite: "lax", secure: segura } satisfies CookieOptions;
+export function cookieAttributes({ secure }: CookieConfig) {
+  return { path: "/", httpOnly: true, sameSite: "lax", secure } satisfies CookieOptions;
 }
 
-const AlmacenPg = connectPgSimple(session);
+const PgStore = connectPgSimple(session);
 
 // Lo usan el servidor y las pruebas, para que ambos guarden las sesiones igual.
-export function crearAlmacenSesiones(pool: Pool) {
-  return new AlmacenPg({
+export function createSessionStore(pool: Pool) {
+  return new PgStore({
     pool,
     tableName: "Sesion",
     // Sin esto, cada petición alargaría la sesión: debe durar 7 días desde que se inició.
@@ -35,27 +35,27 @@ export function crearAlmacenSesiones(pool: Pool) {
   });
 }
 
-export function crearSesion(almacen: Store, cookie: ConfiguracionCookie): RequestHandler {
+export function createSessionMiddleware(store: Store, cookie: CookieConfig): RequestHandler {
   return session({
-    name: NOMBRE_COOKIE,
-    secret: cookie.secreto,
-    store: almacen,
+    name: COOKIE_NAME,
+    secret: cookie.secret,
+    store,
     // Quien no inicia sesión no recibe cookie ni ocupa una fila.
     resave: false,
     saveUninitialized: false,
-    cookie: { ...atributosCookie(cookie), maxAge: SIETE_DIAS_MS },
+    cookie: { ...cookieAttributes(cookie), maxAge: SEVEN_DAYS_MS },
   });
 }
 
 // Devuelve string y no string | undefined: Prisma ignora un filtro undefined, y la
 // consulta traería datos de todos los talleres.
-export function obtenerUsuarioId(req: Pick<Request, "session">): string {
-  const { usuarioId } = req.session;
-  if (!usuarioId) throw new ErrorHttp(401, "Debes iniciar sesión");
-  return usuarioId;
+export function getUserId(req: Pick<Request, "session">): string {
+  const { userId } = req.session;
+  if (!userId) throw new HttpError(401, "Debes iniciar sesión");
+  return userId;
 }
 
-export const requiereAuth: RequestHandler = (req, _res, next) => {
-  obtenerUsuarioId(req);
+export const requireAuth: RequestHandler = (req, _res, next) => {
+  getUserId(req);
   next();
 };

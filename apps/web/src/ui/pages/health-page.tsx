@@ -1,19 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
-import { consultarSalud } from "../../infrastructure/health-api";
+import { fetchHealth } from "../../infrastructure/health-api";
 
-export function PaginaSalud() {
+export function HealthPage() {
   return (
     <main>
       <h1>Sincro Taller</h1>
-      <EstadoSalud />
+      <HealthStatus />
     </main>
   );
 }
 
-function EstadoSalud() {
+function HealthStatus() {
   const { isPending, isError } = useQuery({
-    queryKey: ["salud"],
-    queryFn: consultarSalud,
+    queryKey: ["health"],
+    queryFn: fetchHealth,
     // Los reintentos por defecto dejarían la página unos 7 segundos en carga.
     retry: false,
   });

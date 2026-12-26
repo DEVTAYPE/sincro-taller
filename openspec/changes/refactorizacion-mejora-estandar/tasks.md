@@ -14,11 +14,11 @@ Punto de partida: 32 pruebas en 5 archivos, todas correctas. Ningún grupo termi
 
 ## 2. Identificadores internos
 
-- [ ] 2.1 Pasar a inglés los nombres de esquemas y tipos de `packages/schemas`, sin tocar sus campos ni sus mensajes, y actualizar a quienes los usan. Verificar que `typecheck` pasa
-- [ ] 2.2 Pasar a inglés funciones, variables, tipos y constantes de la API, con los nombres de la decisión 2. Los que vienen del modelo de Prisma, los estados y las claves de las medidas esperan al grupo 4. Verificar que `typecheck` pasa
-- [ ] 2.3 Pasar a inglés los identificadores de las pruebas, sus ayudas y la semilla; las descripciones siguen en español. Verificar que pasan las 32 pruebas y que el diff no cambia ninguna ruta, campo ni mensaje esperado
-- [ ] 2.4 Pasar a inglés los identificadores de la web, incluida la clave de la consulta. Verificar que `typecheck` y `build` pasan
-- [ ] 2.5 Verificar que `npm run build`, `typecheck`, `lint` y `test` terminan con código 0 desde la raíz en PowerShell
+- [x] 2.1 Pasar a inglés los nombres de esquemas y tipos de `packages/schemas`, sin tocar sus campos ni sus mensajes, y actualizar a quienes los usan. Verificar que `typecheck` pasa
+- [x] 2.2 Pasar a inglés funciones, variables, tipos y constantes de la API, con los nombres de la decisión 2. Los que vienen del modelo de Prisma, los estados y las claves de las medidas esperan al grupo 4. Verificar que `typecheck` pasa
+- [x] 2.3 Pasar a inglés los identificadores de las pruebas, sus ayudas y la semilla; las descripciones siguen en español. Verificar que pasan las 32 pruebas y que el diff no cambia ninguna ruta, campo ni mensaje esperado
+- [x] 2.4 Pasar a inglés los identificadores de la web, incluida la clave de la consulta. Verificar que `typecheck` y `build` pasan
+- [x] 2.5 Verificar que `npm run build`, `typecheck`, `lint` y `test` terminan con código 0 desde la raíz en PowerShell
 
 ## 3. Contrato HTTP
 

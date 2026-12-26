@@ -1,11 +1,11 @@
 import { z } from "zod";
 
 // Literal y no z.string(): cualquier valor distinto de "ok" debe ser inválido.
-export const respuestaSaludSchema = z.object({
+export const healthResponseSchema = z.object({
   estado: z.literal("ok"),
 });
 
-export type RespuestaSalud = z.infer<typeof respuestaSaludSchema>;
+export type HealthResponse = z.infer<typeof healthResponseSchema>;
 
 export const loginSchema = z.object({
   // El formato se revisa después de normalizar y solo si hay texto: así un correo vacío
@@ -20,24 +20,24 @@ export const loginSchema = z.object({
   password: z.string("Ingresa tu contraseña").min(1, "Ingresa tu contraseña"),
 });
 
-export type DatosLogin = z.infer<typeof loginSchema>;
+export type LoginInput = z.infer<typeof loginSchema>;
 
-export const usuarioSesionSchema = z.object({
+export const sessionUserSchema = z.object({
   id: z.uuid(),
   email: z.email(),
   nombreTaller: z.string(),
 });
 
-export type UsuarioSesion = z.infer<typeof usuarioSesionSchema>;
+export type SessionUser = z.infer<typeof sessionUserSchema>;
 
 // Forma única de los errores de la API. "errores" va de campo a mensaje y queda vacío
 // si el fallo no corresponde a ningún campo.
-export const respuestaErrorSchema = z.object({
+export const errorResponseSchema = z.object({
   mensaje: z.string(),
   errores: z.record(z.string(), z.string()),
 });
 
-export type RespuestaError = z.infer<typeof respuestaErrorSchema>;
+export type ErrorResponse = z.infer<typeof errorResponseSchema>;
 
 // Permite que la API reciba cualquier esquema sin depender de Zod directamente.
-export type Esquema<T> = z.ZodType<T>;
+export type Schema<T> = z.ZodType<T>;
