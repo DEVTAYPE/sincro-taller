@@ -7,11 +7,11 @@ Identifica al taller que usa la aplicación mediante una sesión, para que las r
 ## Requirements
 
 ### Requirement: Inicio de sesión
-`POST /api/auth/login` SHALL iniciar una sesión cuando el correo y la contraseña corresponden a un taller, y responder 200 con `id`, `email` y `nombreTaller`. La respuesta MUST NOT incluir la contraseña ni su hash.
+`POST /api/auth/login` SHALL iniciar una sesión cuando el correo y la contraseña corresponden a un taller, y responder 200 con `id`, `email` y `workshopName`. La respuesta MUST NOT incluir la contraseña ni su hash.
 
 #### Scenario: Credenciales correctas
 - **WHEN** se envían el correo y la contraseña de un taller existente
-- **THEN** responde 200 con exactamente `id`, `email` y `nombreTaller`, y entrega una cookie de sesión
+- **THEN** responde 200 con exactamente `id`, `email` y `workshopName`, y entrega una cookie de sesión
 
 #### Scenario: Correo con mayúsculas o espacios alrededor
 - **WHEN** se envía el correo correcto con mayúsculas o con espacios al inicio o al final
@@ -54,7 +54,7 @@ La API SHALL emitir un identificador de sesión nuevo en cada inicio de sesión 
 - **THEN** recibe una cookie distinta, y `GET /api/auth/me` con la cookie anterior responde 401
 
 ### Requirement: Taller de la sesión actual
-`GET /api/auth/me` SHALL responder 200 con `id`, `email` y `nombreTaller` del taller que inició la sesión.
+`GET /api/auth/me` SHALL responder 200 con `id`, `email` y `workshopName` del taller que inició la sesión.
 
 #### Scenario: Con sesión
 - **WHEN** un cliente con sesión consulta `/api/auth/me`

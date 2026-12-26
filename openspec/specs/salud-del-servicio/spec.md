@@ -7,17 +7,17 @@ Permite comprobar que la API está en funcionamiento y que la web puede comunica
 ## Requirements
 
 ### Requirement: Consulta de salud de la API
-La API SHALL responder a `GET /api/salud` con código 200 y el cuerpo JSON `{ "estado": "ok" }`, sin exigir autenticación.
+La API SHALL responder a `GET /api/health` con código 200 y el cuerpo JSON `{ "status": "ok" }`, sin exigir autenticación.
 
 #### Scenario: Servicio disponible
-- **WHEN** un cliente sin sesión envía `GET /api/salud`
-- **THEN** recibe código 200, contenido JSON y exactamente el cuerpo `{ "estado": "ok" }`
+- **WHEN** un cliente sin sesión envía `GET /api/health`
+- **THEN** recibe código 200, contenido JSON y exactamente el cuerpo `{ "status": "ok" }`
 
 ### Requirement: Contrato único de la respuesta de salud
 La web SHALL validar la respuesta de salud con el mismo contrato que cumple la API, y MUST tratar como error cualquier respuesta que no lo cumpla.
 
 #### Scenario: Respuesta con forma inesperada
-- **WHEN** `/api/salud` responde código 200 con un cuerpo distinto del contrato, por ejemplo `{ "estado": "otro" }`
+- **WHEN** `/api/health` responde código 200 con un cuerpo distinto del contrato, por ejemplo `{ "status": "otro" }`
 - **THEN** la página muestra el estado de error y no el de éxito
 
 ### Requirement: Estados visibles de la consulta
@@ -36,5 +36,5 @@ La página SHALL mostrar en español un solo estado a la vez, carga, error o éx
 - **THEN** la página reemplaza la carga por un mensaje de error comprensible, sin detalles técnicos
 
 #### Scenario: Respuesta con código de error
-- **WHEN** `/api/salud` responde con un código distinto de 2xx
+- **WHEN** `/api/health` responde con un código distinto de 2xx
 - **THEN** la página muestra el estado de error

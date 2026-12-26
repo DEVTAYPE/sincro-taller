@@ -18,7 +18,7 @@ Las migraciones versionadas SHALL crear todas las tablas que usa la aplicación,
 - **THEN** el comando termina sin error y no cambia la base
 
 ### Requirement: Datos de ejemplo
-La semilla SHALL crear dos talleres con credenciales documentadas y 25 pedidos. Cada taller MUST tener pedidos en los cinco estados.
+La semilla SHALL crear dos talleres con credenciales documentadas y 25 pedidos. Cada taller MUST tener pedidos en los cinco estados: `PENDING`, `CUTTING`, `FITTING`, `READY` y `DELIVERED`.
 
 #### Scenario: Primera carga
 - **WHEN** se ejecuta la semilla sobre una base recién migrada
