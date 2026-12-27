@@ -23,7 +23,7 @@ técnico: núcleo completo en una función pequeña antes que muchas pantallas.
 - Los esquemas y mensajes de validación se definen una sola vez, en `packages/schemas`.
 - Dinero en céntimos, como entero.
 - No agregues dependencias ni funciones fuera de la tarea sin preguntar.
-- No hagas commits: los hace "Desarrollador (taypedev)" después de leer el diff.
+- Haz commits solo cuando "Desarrollador (taypedev)" lo pida.
 - Explica el porqué de las decisiones no evidentes.
 
 ## Idioma y nombres
