@@ -66,6 +66,8 @@ Una sola traducción por término.
 | Pecho, hombro, manga, tiro | `chest`, `shoulder`, `sleeve`, `rise` |
 | Aviso | `notice` |
 | Semilla | `seed` |
+| Modo prueba: la web muestra la casilla que provoca un fallo | `VITE_TEST_MODE`, `isTestMode` |
+| Fallo simulado | `simulateFailure`, `X-Simulate-Failure`, `ALLOW_SIMULATED_FAILURE` |
 
 ## Capas de la API
 

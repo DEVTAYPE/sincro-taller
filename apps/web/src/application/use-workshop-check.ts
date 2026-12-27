@@ -19,6 +19,13 @@ export async function checkWorkshop(queryClient: QueryClient): Promise<boolean> 
   return false;
 }
 
+// Antes de enviar un cambio. Si la sesión es de otro taller no termina nunca, a propósito: la página protegida
+// ya reemplaza la pantalla por su aviso, y un error se vería un instante antes.
+export async function waitForWorkshop(queryClient: QueryClient): Promise<void> {
+  const isSameWorkshop = await checkWorkshop(queryClient);
+  if (!isSameWorkshop) await new Promise<never>(() => undefined);
+}
+
 // Al volver a la pestaña, el mismo momento en que TanStack Query actualiza los datos.
 export function useWorkshopCheck(): void {
   const queryClient = useQueryClient();

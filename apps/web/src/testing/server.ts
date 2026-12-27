@@ -1,8 +1,10 @@
 import {
   loginSchema,
+  ORDER_STATUSES,
   orderQuerySchema,
   orderSchema,
   solesToCents,
+  statusChangeSchema,
   type ErrorResponse,
   type OrderInput,
   type OrderListResponse,
@@ -61,6 +63,13 @@ function findOrder(user: SessionUser, id: string): OrderResponse | undefined {
   return orders.get(user.id)?.find((order) => order.id === id);
 }
 
+// Guarda una copia con los cambios: el pedido que armó la prueba sigue igual, y se puede comparar con él.
+function updateOrder(user: SessionUser, order: OrderResponse, changes: Partial<OrderResponse>): OrderResponse {
+  const updated = { ...order, ...changes };
+  setOrders(user, (orders.get(user.id) ?? []).map((item) => (item === order ? updated : item)));
+  return updated;
+}
+
 // La única pieza falsa de las pruebas es la red. Recuerda la sesión y los pedidos de cada taller,
 // como la API real, y cada prueba cambia con server.use la respuesta que le interesa.
 export const server = setupServer(
@@ -112,9 +121,17 @@ export const server = setupServer(
     if (!session) return errorResponse(401, "Debes iniciar sesión");
     const order = findOrder(session, params.id);
     if (!order) return errorResponse(404, "No encontramos el pedido");
-    // Una copia: el pedido que armó la prueba no cambia, y se puede comparar con él.
-    const updated = { ...order, ...toOrderFields(orderSchema.parse(await request.json())) };
-    setOrders(session, (orders.get(session.id) ?? []).map((item) => (item === order ? updated : item)));
-    return HttpResponse.json(updated);
+    return HttpResponse.json(updateOrder(session, order, toOrderFields(orderSchema.parse(await request.json()))));
+  }),
+
+  http.patch<{ id: string }, DefaultBodyType, OrderResponse | ErrorResponse>("/api/orders/:id/status", async ({ params, request }) => {
+    if (!session) return errorResponse(401, "Debes iniciar sesión");
+    const { status } = statusChangeSchema.parse(await request.json());
+    if (request.headers.get("X-Simulate-Failure") === "1") return errorResponse(500, "Ocurrió un error inesperado. Inténtalo de nuevo");
+    const order = findOrder(session, params.id);
+    if (!order) return errorResponse(404, "No encontramos el pedido");
+    const isNext = ORDER_STATUSES.indexOf(status) === ORDER_STATUSES.indexOf(order.status) + 1;
+    if (!isNext) return errorResponse(409, "El pedido no puede pasar a ese estado");
+    return HttpResponse.json(updateOrder(session, order, { status }));
   }),
 );

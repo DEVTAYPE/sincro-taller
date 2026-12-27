@@ -102,6 +102,19 @@ describe("otro taller inicia sesión en otra pestaña", () => {
     await expectChanged();
     expect(saves).toEqual([]);
   });
+
+  test("cambiar el estado sin haber vuelto a la pestaña no llega a la API, y sus datos salen de la memoria", async () => {
+    const changes = mockSaves("patch");
+    const { user, queryClient } = renderApp(`/pedidos/${ORDER.id}`);
+    await findTitle("Pedido de Lucía Fernández");
+    setSession(manuel);
+    await user.click(button("Pasar a En corte"));
+
+    await expectChanged();
+    expect(changes).toEqual([]);
+    const memory = queryClient.getQueryCache().getAll().map((query) => query.state.data);
+    expect(JSON.stringify(memory)).not.toMatch(/Taller Rosa|Lucía Fernández/);
+  });
 });
 
 describe("el mismo taller", () => {

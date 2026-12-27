@@ -5,6 +5,7 @@ import {
   type OrderListResponse,
   type OrderQuery,
   type OrderResponse,
+  type OrderStatus,
 } from "@sincro/schemas";
 import { toSearchParams } from "../domain/order-query";
 import { request } from "./api-client";
@@ -34,4 +35,12 @@ export function updateOrder(id: string, order: OrderInput): Promise<OrderRespons
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(order),
   });
+}
+
+// "status" es el estado de destino: repetir la petición no salta un estado.
+export function advanceStatus(id: string, status: OrderStatus, options: { simulateFailure: boolean }): Promise<OrderResponse> {
+  const headers = new Headers({ "Content-Type": "application/json" });
+  // La API solo lo atiende si tiene permitido el fallo simulado.
+  if (options.simulateFailure) headers.set("X-Simulate-Failure", "1");
+  return request(orderResponseSchema, `${orderPath(id)}/status`, { method: "PATCH", headers, body: JSON.stringify({ status }) });
 }

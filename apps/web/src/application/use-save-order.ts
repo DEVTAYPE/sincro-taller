@@ -4,7 +4,7 @@ import type { FieldErrors } from "../domain/field-errors";
 import { ApiError } from "../infrastructure/api-client";
 import { createOrder, updateOrder } from "../infrastructure/orders-api";
 import { orderKey } from "./use-order";
-import { checkWorkshop } from "./use-workshop-check";
+import { waitForWorkshop } from "./use-workshop-check";
 
 // El pedido no llegó a enviarse.
 class NotSentError extends Error {}
@@ -35,12 +35,9 @@ export function useSaveOrder(id?: string) {
 
   return useMutation({
     mutationFn: async (order: OrderInput) => {
-      const isSameWorkshop = await checkWorkshop(queryClient).catch((error: Error) => {
+      await waitForWorkshop(queryClient).catch((error: Error) => {
         throw new NotSentError(error.message, { cause: error });
       });
-      // Queda sin respuesta a propósito: la página protegida ya reemplaza al formulario por su aviso, y un
-      // error se vería un instante antes.
-      if (!isSameWorkshop) return new Promise<never>(() => undefined);
       return id ? updateOrder(id, order) : createOrder(order);
     },
     onSuccess: (order) => {

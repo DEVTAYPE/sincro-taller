@@ -33,7 +33,10 @@ export function OrderSheet({ order }: OrderSheetProps) {
         <Datum term="Teléfono">{order.customerPhone}</Datum>
         <Datum term="Prenda">{order.garment}</Datum>
         <Datum term="Estado">
-          <StatusBadge status={order.status} />
+          {/* Quien pulsa «Pasar a…» sigue en el botón: sin esto, un lector de pantalla no diría que cambió. */}
+          <div aria-live="polite">
+            <StatusBadge status={order.status} />
+          </div>
         </Datum>
         <Datum term="Entrega">
           <time dateTime={order.dueDate}>{formatDate(order.dueDate)}</time>

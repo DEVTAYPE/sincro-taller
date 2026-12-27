@@ -2,11 +2,16 @@ import { useState } from "react";
 import { Link, Navigate, NavigationType, Outlet, useLocation, useNavigationType } from "react-router";
 import { useSession } from "../../application/use-session";
 import { useWorkshopCheck } from "../../application/use-workshop-check";
-import { readNotice } from "../../domain/notice";
+import { readNotice, type OrderFailure } from "../../domain/notice";
 import { ErrorState } from "../molecules/error-state";
 import { Loading } from "../molecules/loading";
 import { AppHeader } from "../organisms/app-header";
 import { PageLayout } from "../templates/page-layout";
+
+// En un celular, el botón que se pulsó puede estar a la vista y el aviso, más arriba, no.
+function showInView(notice: HTMLElement | null): void {
+  notice?.scrollIntoView({ block: "nearest" });
+}
 
 // Quien protege los datos es la API: esto evita mostrar una pantalla que no podría cargarlos.
 export function ProtectedPage() {
@@ -18,6 +23,14 @@ export function ProtectedPage() {
   if (session.data && !workshopId) setWorkshopId(session.data.id);
   const { pathname, search, state } = useLocation();
   const navigationType = useNavigationType();
+  // Vive aquí y no en la ficha, que puede cerrarse antes del fallo. Pasar por el login desmonta esta página:
+  // otro taller nunca lo ve.
+  const [failure, setFailure] = useState<OrderFailure | null>(null);
+  const [failurePath, setFailurePath] = useState(pathname);
+  if (failurePath !== pathname) {
+    setFailurePath(pathname);
+    setFailure(null);
+  }
 
   if (session.isPending) {
     return (
@@ -63,8 +76,14 @@ export function ProtectedPage() {
           pantalla lo lea. Sin role="status", que las páginas ya usan para lo suyo. */}
       <div aria-live="polite" className="page-notice">
         {notice && <p className="notice notice--success">{notice}</p>}
+        {failure && (
+          // Fuera de la ficha no se desplaza: movería el listado o el formulario que se está usando.
+          <p ref={pathname === `/pedidos/${failure.orderId}` ? showInView : undefined} className="notice notice--error">
+            {failure.message}
+          </p>
+        )}
       </div>
-      <Outlet />
+      <Outlet context={setFailure} />
     </>
   );
 }

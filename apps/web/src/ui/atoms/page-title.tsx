@@ -1,16 +1,20 @@
+import { useLayoutEffect, useRef, type RefObject } from "react";
+
 interface PageTitleProps {
   children: string;
+  // Para devolverle el foco si desaparece el control que lo tenía.
+  ref?: RefObject<HTMLHeadingElement | null>;
 }
 
-// Al cambiar de página, el navegador no mueve el foco: quedaría en un control que ya no existe.
-// Va fuera del componente para que React no la llame otra vez en cada actualización.
-function focusOnMount(title: HTMLHeadingElement | null): void {
-  title?.focus();
-}
+export function PageTitle({ children, ref }: PageTitleProps) {
+  const ownRef = useRef<HTMLHeadingElement>(null);
+  const title = ref ?? ownRef;
 
-export function PageTitle({ children }: PageTitleProps) {
+  // Al cambiar de página, el navegador no mueve el foco: quedaría en un control que ya no existe.
+  useLayoutEffect(() => title.current?.focus(), [title]);
+
   return (
-    <h1 ref={focusOnMount} tabIndex={-1} className="page-title">
+    <h1 ref={title} tabIndex={-1} className="page-title">
       {children}
     </h1>
   );

@@ -194,6 +194,8 @@ a {
   padding: var(--space-3) var(--space-4);
   border: 0.0625rem solid;
   border-radius: var(--radius);
+  /* Puede llevar el nombre de un cliente: uno largo se parte en vez de ensanchar la página. */
+  overflow-wrap: anywhere;
 }
 
 .notice--error {
@@ -247,7 +249,7 @@ a {
   flex-basis: 100%;
 }
 
-/* Aviso de lo que se acaba de guardar */
+/* Avisos de un cambio que se guardó o que falló */
 
 /* Está siempre en la página y casi siempre vacía: el espacio lo pone el aviso. */
 .page-notice {
@@ -517,6 +519,28 @@ a {
 }
 
 /* Ficha del pedido */
+
+.advance-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+}
+
+/* La etiqueta también marca la casilla: con la altura de un botón se toca con el dedo sin fallar. */
+.advance-status__test-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+}
+
+.advance-status__test-mode input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-cloth);
+}
 
 .order-actions {
   display: flex;
