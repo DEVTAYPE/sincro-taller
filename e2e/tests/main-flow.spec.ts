@@ -14,7 +14,8 @@ test("un pedido se crea, avanza, se encuentra en el listado y su cliente lo sigu
   await logIn(page, manuel);
 
   await page.getByRole("link", { name: "Nuevo pedido" }).click();
-  await page.getByLabel("Cliente").fill(customerName);
+  // exact: sin él, también coincide con «Buscar por cliente», del listado que está por desaparecer.
+  await page.getByLabel("Cliente", { exact: true }).fill(customerName);
   await page.getByLabel("Teléfono").fill(customerPhone);
   await page.getByLabel("Prenda").fill("Vestido de gala");
   await page.getByLabel("Fecha de entrega").fill("2027-03-05");

@@ -15,11 +15,11 @@ Dos grupos. Al terminar cada uno, detenerse para que Desarrollador (taypedev) re
 
 ## 2. Teclado, fallo y URL
 
-- [ ] 2.1 Escribir `support/tab-to.ts` y `tests/keyboard.spec.ts` (decisión 7). Verificar que pasa, que no contiene `click(` ni `fill(`, tampoco en sus ayudas, y que falla si por un momento se quita el contorno de `:focus-visible` en `styles.css`
-- [ ] 2.2 Escribir `tests/simulated-failure.spec.ts`, reteniendo la petición con `page.route` (decisión 6). Verificar que pasa, que la respuesta 500 viene de la API, y que falla si por un momento `onMutate` no escribe el estado nuevo o `onError` no lo revierte
-- [ ] 2.3 Escribir `tests/url-filters.spec.ts` (decisión 7). Verificar que pasa, y que falla si por un momento la búsqueda deja de usar `replace`
-- [ ] 2.4 Verificar que no hay esperas fijas (`waitForTimeout`) ni selectores CSS en `e2e/`, y que las cuatro pruebas pasan 5 veces seguidas con `--repeat-each=5` y cada una por separado
-- [ ] 2.5 Verificar que `openspec validate e2e-flujo-principal --strict` pasa y que `npm run build`, `npm run typecheck`, `npm run lint`, `npm test` y `npm run test:e2e` terminan con código 0 desde la raíz en PowerShell
+- [x] 2.1 Escribir `support/tab-to.ts` y `tests/keyboard.spec.ts` (decisión 7). Verificar que pasa, que no contiene `click(` ni `fill(`, tampoco en sus ayudas, y que falla si por un momento se quita el contorno de `:focus-visible` en `styles.css`
+- [x] 2.2 Escribir `tests/simulated-failure.spec.ts`, reteniendo la petición con `page.route` (decisión 6). Verificar que pasa, que la respuesta 500 viene de la API, y que falla si por un momento `onMutate` no escribe el estado nuevo o `onError` no lo revierte
+- [x] 2.3 Escribir `tests/url-filters.spec.ts` (decisión 7). Verificar que pasa, y que falla si por un momento la búsqueda deja de usar `replace`
+- [x] 2.4 Verificar que no hay esperas fijas (`waitForTimeout`) ni selectores CSS en `e2e/`, y que las cuatro pruebas pasan 5 veces seguidas con `--repeat-each=5` y cada una por separado
+- [x] 2.5 Verificar que `openspec validate e2e-flujo-principal --strict` pasa y que `npm run build`, `npm run typecheck`, `npm run lint`, `npm test` y `npm run test:e2e` terminan con código 0 desde la raíz en PowerShell
 
 ## Workflow follow-up
 

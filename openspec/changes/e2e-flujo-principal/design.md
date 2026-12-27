@@ -52,7 +52,7 @@ README.md *   CLAUDE.md *
 
 ### 2. La base se deriva de la de desarrollo
 
-`start-e2e.ts` toma `DATABASE_URL` del `.env` y le agrega `_e2e` al nombre: `sincro_taller` pasa a `sincro_taller_e2e`. Un nombre con un sufijo nunca es igual al original, y tampoco al de `npm test`, que termina en `_test`. No hay una variable que se pueda escribir mal, ni nada que agregar al `.env`.
+`start-e2e.ts` toma `DATABASE_URL` del `.env` y le agrega `_e2e` al nombre: `sincro_taller` pasa a `sincro_taller_e2e`. Un nombre con un sufijo nunca es igual al original, y tampoco al de `npm test`, que termina en `_test`. PostgreSQL recorta los nombres de más de 63 bytes: uno largo perdería el sufijo, y el paso 1 borraría la base de desarrollo. Por eso `start-e2e.ts` lo rechaza antes de conectarse. No hay una variable que se pueda escribir mal, ni nada que agregar al `.env`.
 
 Después, en el mismo proceso y en este orden:
 
@@ -79,7 +79,7 @@ Playwright los levanta con `webServer` y `reuseExistingServer: false`: si un pue
 
 El puerto se declara con `port` y no con `url`, aunque Playwright lo dé por obsoleto. `port` comprueba la conexión; `url`, la respuesta HTTP, y no cuenta como ocupado un puerto cuyo programa contesta 404 o no habla HTTP: el comando esperaba un minuto y terminaba sin nombrar la dirección. Si una versión futura retira `port`, habrá que comprobar el puerto antes de lanzar Playwright.
 
-La configuración viaja en `env`, sin sintaxis de una consola en particular: un `SESSION_SECRET` fijo, `ALLOW_SIMULATED_FAILURE=true`, `VITE_TEST_MODE=true` y `API_URL`.
+La configuración viaja en `env`, sin sintaxis de una consola en particular. La API recibe `PORT`, un `SESSION_SECRET` fijo, `COOKIE_SECURE=false`, porque se sirve por HTTP, y `ALLOW_SIMULATED_FAILURE=true`; la web, `API_URL` y `VITE_TEST_MODE=true`.
 
 **La web se compila y se sirve con `vite preview`**, que hereda el proxy de desarrollo. Tarda menos de un segundo y prueba lo que se publica. El resultado va a `e2e/dist`, que git y ESLint ya ignoran: en `apps/web/dist` quedaría una versión con el modo prueba activo, y alguien podría publicarla.
 
@@ -99,9 +99,9 @@ Los casos 1 y 2 crean pedidos, y lo hacen con «Sastrería Manuel». Los casos 3
 
 ### 6. Esperar sin tiempos fijos
 
-- **Selectores**: `getByRole` y `getByLabel`. Los datos de la ficha se leen por sus roles `term` y `definition`. El texto del aviso, que no tiene un rol propio, con `getByText`.
+- **Selectores**: `getByRole` y `getByLabel`. Los datos de la ficha se leen por sus roles `term` y `definition`. Los textos sin un rol propio, como los avisos, las notas y el resumen del listado, con `getByText`.
 - **Un avance guardado**: se espera la respuesta del `PATCH`, y su espera se registra antes de pulsar. La ficha cambia antes de que la API conteste: recargar en ese momento cancelaría la petición.
-- **El estado optimista del caso 3**: la API responde en milisegundos, y «En corte» podría pasar sin que la prueba lo vea. `page.route` retiene la petición hasta comprobarlo, y después la deja seguir a la API real con `route.continue()`. No se simula ninguna respuesta: el 500 lo da la API.
+- **El estado optimista del caso 3**: la API responde en milisegundos, y «En corte» podría pasar sin que la prueba lo vea. `page.route` retiene la petición hasta comprobarlo, y después la deja seguir a la API real con `route.continue()`. No se simula ninguna respuesta: el 500 lo da la API. La consulta que la ficha repite tras el fallo se retiene igual: también trae «Pendiente», y sin eso la prueba pasaba aunque `onError` no revirtiera nada.
 
 ### 7. Qué comprueba cada caso
 
