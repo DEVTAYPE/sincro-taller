@@ -34,3 +34,14 @@ Origina el grupo 3 del cambio de OpenSpec `web-formulario-pedido`.
 | Todas las páginas se llamaban «Sincro Taller» en la pestaña. La IA lo encontró al revisar el grupo 2, pero lo dejó igual porque venía de un cambio anterior | Se corrige aunque venga de antes: la pestaña lleva también el nombre de la página | `acceso-web`, «Título de la pestaña», y `tabTitle` en `PageLayout` |
 | Mensajes que no decían cómo corregir: a `12,000.00`, que es como lo escribe la ficha, respondían «Ingresa el total en soles, con máximo 2 decimales». La IA lo informó y no lo cambió | Corregir los mensajes | `packages/schemas`, y la decisión 16 del diseño |
 | Tres mejoras que la IA propuso sin aplicarlas: errores que se anunciaban dos veces, errores que solo se distinguían por el rojo y un subrayado de foco que casi no se veía | Aplicarlas en el mismo cambio | `FormField`, `styles.css` y la decisión 17 del diseño |
+
+## 2026-12-27 — Arranque con Docker
+
+Los encontró el agente `revisor-nucleo` al revisar el cambio de OpenSpec `arranque-con-docker`, y Desarrollador (taypedev) pidió aplicarlos antes de archivarlo.
+
+| Qué había hecho la IA | Corrección | Dónde queda |
+| --- | --- | --- |
+| El 8080 y el 5432 se abrían a toda la red, con contraseñas públicas. El 5432 ya estaba así | Publicarlos solo en `127.0.0.1`, aunque la aplicación ya no se pueda abrir desde otro equipo | `docker-compose.yml`, y la decisión 6 del diseño |
+| La base tenía unos 50 segundos para quedar lista: en un equipo lento, el primer arranque se cancelaría | Darle 60 segundos antes de que cuenten los fallos | `start_period` de `db` en `docker-compose.yml`, y la decisión 4 del diseño |
+| `nginx.conf` tenía dos líneas que el diseño no explicaba: `valid=5s` y `client_max_body_size 0` | Explicarlas: sin la primera, la web podría tardar 10 minutos en encontrar una API recreada | La decisión 5 del diseño |
+| Un comentario decía que, en UTC, la semilla «adelantaría» las entregas, y se podía entender al revés | Decir que quedarían un día después | `docker-compose.yml`, y la decisión 6 del diseño |
