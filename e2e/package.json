@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test:e2e": "playwright test",
+    "capturas": "playwright test --config playwright.manual.config.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

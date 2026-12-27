@@ -18,6 +18,7 @@
     "lint": "eslint .",
     "test": "npm run build:schemas && npm run test --workspaces --if-present",
     "test:e2e": "npm run build:schemas && npm run test:e2e --workspace @sincro/e2e",
+    "capturas": "npm run build:schemas && npm run capturas --workspace @sincro/e2e",
     "db:migrate": "npm run db:migrate --workspace @sincro/api",
     "db:seed": "npm run db:seed --workspace @sincro/api"
   },

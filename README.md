@@ -17,6 +17,8 @@ La primera vez descarga y construye las imágenes, y puede tardar unos minutos. 
 | Taller Rosa | `rosa@taller.test` | `costura-rosa-2026` |
 | Sastrería Manuel | `manuel@taller.test` | `costura-manuel-2026` |
 
+Cómo se usa, paso a paso y con imágenes: [MANUAL.md](MANUAL.md).
+
 La dirección con el puerto 3000 que aparece en el registro es interna: desde el navegador se usa siempre la del 8080.
 
 **Ver un fallo simulado.** Viene activado. En la ficha de un pedido que no esté entregado, marca «Simular fallo del servidor» y pulsa «Pasar a…»: el estado cambia, vuelve al anterior y aparece el aviso.
@@ -67,6 +69,7 @@ La web queda en <http://localhost:5173>. Los talleres de ejemplo y sus contrase�
 | --- | --- |
 | `npm test` | Todas las pruebas. Las de la API necesitan la base de datos encendida |
 | `npm run test:e2e` | Las pruebas en un navegador real, explicadas abajo |
+| `npm run capturas` | Vuelve a tomar las imágenes de `MANUAL.md`, en `docs/manual/`. Usa la base y los puertos de `npm run test:e2e`: no se ejecutan a la vez |
 | `npm run typecheck` y `npm run lint` | Revisan los tipos y el estilo del código |
 
 `npm run dev` se puede usar con la aplicación de Docker encendida. Comparten los datos, pero no la sesión: ingresar en una cierra la de la otra.
