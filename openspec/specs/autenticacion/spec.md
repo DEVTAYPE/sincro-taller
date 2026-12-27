@@ -29,7 +29,7 @@ La API SHALL responder lo mismo si el correo no existe y si la contraseña es in
 - **THEN** la respuesta tiene el mismo código y el mismo cuerpo que con la contraseña incorrecta
 
 ### Requirement: Validación de los datos de inicio de sesión
-La API SHALL validar el correo y la contraseña con el esquema compartido antes de comprobar las credenciales, y responder 400 con un mensaje en español por cada campo inválido.
+La API SHALL validar el correo y la contraseña con el esquema compartido antes de comprobar las credenciales, y responder 400 con un mensaje en español por cada campo inválido, que MUST decir cómo corregirlo.
 
 #### Scenario: Campos ausentes o vacíos
 - **WHEN** se envía el inicio de sesión sin correo ni contraseña, o con ambos vacíos
@@ -37,7 +37,7 @@ La API SHALL validar el correo y la contraseña con el esquema compartido antes 
 
 #### Scenario: Correo con formato inválido
 - **WHEN** se envía `email` con el valor `taller@` y una contraseña
-- **THEN** responde 400 con «Ingresa un correo válido» en `email` y sin mensaje en `password`
+- **THEN** responde 400 con «Ingresa un correo válido, como nombre@ejemplo.com» en `email` y sin mensaje en `password`
 
 ### Requirement: Cookie de sesión protegida
 La cookie de sesión SHALL ser `HttpOnly` y `SameSite=Lax` y durar 7 días. El atributo `Secure` MUST poder activarse por entorno.
