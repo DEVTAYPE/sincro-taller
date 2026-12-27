@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { solesToCents } from "./money.ts";
+import { centsToSoles, solesToCents } from "./money.ts";
 
 describe("solesToCents", () => {
   it.each([
@@ -21,6 +21,28 @@ describe("solesToCents", () => {
     for (let cents = 0; cents <= 100_000; cents += 1) {
       const soles = `${Math.floor(cents / 100)}.${String(cents % 100).padStart(2, "0")}`;
       if (solesToCents(soles) !== cents) wrong.push(soles);
+    }
+
+    expect(wrong).toEqual([]);
+  });
+});
+
+describe("centsToSoles", () => {
+  it.each([
+    { cents: 35050, soles: "350.50" },
+    { cents: 35000, soles: "350.00" },
+    { cents: 5, soles: "0.05" },
+    { cents: 0, soles: "0.00" },
+    { cents: 99_999_999, soles: "999999.99" },
+  ])("$cents céntimos son $soles soles", ({ cents, soles }) => {
+    expect(centsToSoles(cents)).toBe(soles);
+  });
+
+  // Editar un pedido sin tocar sus importes no debe cambiarlos.
+  it("solesToCents devuelve el mismo importe, en todos los que hay hasta 1000 soles", () => {
+    const wrong: number[] = [];
+    for (let cents = 0; cents <= 100_000; cents += 1) {
+      if (solesToCents(centsToSoles(cents)) !== cents) wrong.push(cents);
     }
 
     expect(wrong).toEqual([]);

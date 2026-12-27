@@ -1,6 +1,7 @@
 import { act, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, test } from "vitest";
+import { findStatus } from "../../testing/find-status";
 import { goOffline } from "../../testing/go-offline";
 import { logIn } from "../../testing/log-in";
 import { currentUrl, renderApp } from "../../testing/render-app";
@@ -23,7 +24,9 @@ describe("páginas protegidas", () => {
     );
     renderApp("/pedidos");
 
-    expect((await screen.findByRole("status")).textContent).toBe("Comprobando tu sesión…");
+    // El texto entra un momento después que su región: si llegaran juntos, Chrome no lo anunciaría.
+    expect(screen.getByRole("status").textContent).toBe("");
+    await findStatus("Comprobando tu sesión…");
     expect(screen.queryByRole("heading", { name: "Pedidos" })).toBeNull();
     respond();
 

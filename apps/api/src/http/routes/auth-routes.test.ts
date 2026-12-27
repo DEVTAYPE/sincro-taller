@@ -7,7 +7,7 @@ import { createAppWithoutDatabase } from "../../testing/create-app-without-datab
 import { schemaMessages } from "../../testing/schema-messages.ts";
 
 const EMPTY_EMAIL = "Ingresa tu correo";
-const INVALID_EMAIL = "Ingresa un correo válido";
+const INVALID_EMAIL = "Ingresa un correo válido, como nombre@ejemplo.com";
 const EMPTY_PASSWORD = "Ingresa tu contraseña";
 
 describe("POST /api/auth/login con datos inválidos", () => {

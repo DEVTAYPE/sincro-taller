@@ -39,7 +39,7 @@ describe("request", () => {
   });
 
   test("conserva el cuerpo de un error de la API, con sus errores por campo", async () => {
-    const body = { message: "Revisa los datos ingresados", errors: { customerPhone: "Ingresa un teléfono válido" } };
+    const body = { message: "Revisa los datos ingresados", errors: { customerPhone: "Ingresa un teléfono de 6 a 15 dígitos, separados solo por un espacio o un guion" } };
     server.use(http.get("/api/health", () => HttpResponse.json(body, { status: 400 })));
 
     const error = await requestHealth().catch((reason: unknown) => reason);

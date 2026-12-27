@@ -4,6 +4,7 @@ import {
   orderSchema,
   solesToCents,
   type ErrorResponse,
+  type OrderInput,
   type OrderListResponse,
   type OrderResponse,
   type SessionUser,
@@ -48,6 +49,18 @@ export function errorResponse(status: number, message: string, errors: ErrorResp
   return HttpResponse.json<ErrorResponse>({ message, errors }, { status });
 }
 
+// Lo que la API guarda y calcula a partir de lo que envía el formulario.
+function toOrderFields({ total, deposit, ...fields }: OrderInput) {
+  const totalCents = solesToCents(total);
+  const depositCents = solesToCents(deposit);
+  return { ...fields, totalCents, depositCents, balanceCents: totalCents - depositCents };
+}
+
+// Solo entre los del taller de la sesión: el de otro responde igual que uno inexistente.
+function findOrder(user: SessionUser, id: string): OrderResponse | undefined {
+  return orders.get(user.id)?.find((order) => order.id === id);
+}
+
 // La única pieza falsa de las pruebas es la red. Recuerda la sesión y los pedidos de cada taller,
 // como la API real, y cada prueba cambia con server.use la respuesta que le interesa.
 export const server = setupServer(
@@ -84,11 +97,24 @@ export const server = setupServer(
 
   http.post<PathParams, DefaultBodyType, OrderResponse | ErrorResponse>("/api/orders", async ({ request }) => {
     if (!session) return errorResponse(401, "Debes iniciar sesión");
-    const { total, deposit, ...fields } = orderSchema.parse(await request.json());
-    const totalCents = solesToCents(total);
-    const depositCents = solesToCents(deposit);
-    const order = buildOrder({ ...fields, totalCents, depositCents, balanceCents: totalCents - depositCents });
+    const order = buildOrder(toOrderFields(orderSchema.parse(await request.json())));
     setOrders(session, [...(orders.get(session.id) ?? []), order]);
     return HttpResponse.json(order, { status: 201 });
+  }),
+
+  http.get<{ id: string }, DefaultBodyType, OrderResponse | ErrorResponse>("/api/orders/:id", ({ params }) => {
+    if (!session) return errorResponse(401, "Debes iniciar sesión");
+    const order = findOrder(session, params.id);
+    return order ? HttpResponse.json(order) : errorResponse(404, "No encontramos el pedido");
+  }),
+
+  http.put<{ id: string }, DefaultBodyType, OrderResponse | ErrorResponse>("/api/orders/:id", async ({ params, request }) => {
+    if (!session) return errorResponse(401, "Debes iniciar sesión");
+    const order = findOrder(session, params.id);
+    if (!order) return errorResponse(404, "No encontramos el pedido");
+    // Una copia: el pedido que armó la prueba no cambia, y se puede comparar con él.
+    const updated = { ...order, ...toOrderFields(orderSchema.parse(await request.json())) };
+    setOrders(session, (orders.get(session.id) ?? []).map((item) => (item === order ? updated : item)));
+    return HttpResponse.json(updated);
   }),
 );

@@ -1,7 +1,8 @@
 import { orderSchema } from "@sincro/schemas";
 import { describe, expect, test } from "vitest";
+import { buildOrder } from "../testing/build-order";
 import { toFieldErrors } from "./field-errors";
-import { readBalanceCents, readOrderForm } from "./order-form";
+import { readBalanceCents, readOrderForm, toFormValues } from "./order-form";
 
 function buildFormData(changes: Record<string, string> = {}): FormData {
   const fields = {
@@ -40,12 +41,45 @@ describe("readOrderForm", () => {
   test("omite las medidas vacías", () => {
     expect(readOrderForm(buildFormData()).measurements).toEqual({ bust: 88 });
     expect(readOrderForm(buildFormData({ "measurements.bust": "" })).measurements).toEqual({});
+    // El campo se ve vacío: un error ahí no se entendería.
+    expect(readOrderForm(buildFormData({ "measurements.bust": "  " })).measurements).toEqual({});
   });
 
-  test.each(["abc", "68,5", "301", "0"])("con «%s» en una medida, el esquema avisa en ella y no se descarta", (text) => {
+  test.each([
+    ["abc", "Ingresa la medida en números y sin comas, como 68.5"],
+    ["68,5", "Ingresa la medida en números y sin comas, como 68.5"],
+    // Number los lee como 100 y 88.
+    ["1e2", "Ingresa la medida en números y sin comas, como 68.5"],
+    ["0x58", "Ingresa la medida en números y sin comas, como 68.5"],
+    ["301", "Ingresa una medida entre 1 y 300 cm"],
+    ["0", "Ingresa una medida entre 1 y 300 cm"],
+  ])("con «%s» en una medida, el esquema avisa en ella y no se descarta", (text, message) => {
     const { error } = orderSchema.safeParse(readOrderForm(buildFormData({ "measurements.bust": text })));
 
-    expect(error && toFieldErrors(error)).toEqual({ "measurements.bust": "Ingresa una medida entre 1 y 300 cm" });
+    expect(error && toFieldErrors(error)).toEqual({ "measurements.bust": message });
+  });
+});
+
+describe("toFormValues", () => {
+  test("da a cada campo su dato según su nombre, con los importes en soles", () => {
+    expect(toFormValues(buildOrder({ totalCents: 35050, depositCents: 5 }))).toEqual({
+      customerName: "Lucía Fernández",
+      customerPhone: "900000004",
+      garment: "Vestido de novia",
+      dueDate: "2026-12-25",
+      "measurements.bust": "88",
+      "measurements.waist": "68.5",
+      total: "350.50",
+      deposit: "0.05",
+      notes: "Traerá los zapatos a la primera prueba.",
+    });
+  });
+
+  test("sin medidas ni notas, sus campos quedan vacíos", () => {
+    const values = toFormValues(buildOrder({ measurements: {}, notes: null }));
+
+    expect(values.notes).toBe("");
+    expect(Object.keys(values).filter((name) => name.startsWith("measurements"))).toEqual([]);
   });
 });
 

@@ -74,9 +74,9 @@ describe("pedidos de un taller", () => {
         data: { ...VALID_ORDER, customerName: "   ", customerPhone: "123", dueDate: "2026-02-29", total: "12.345" },
         errors: {
           customerName: "Ingresa el nombre del cliente",
-          customerPhone: "Ingresa un teléfono válido",
-          dueDate: "Ingresa una fecha válida",
-          total: "Ingresa el total en soles, con máximo 2 decimales",
+          customerPhone: "Ingresa un teléfono de 6 a 15 dígitos, separados solo por un espacio o un guion",
+          dueDate: "Ingresa una fecha que exista, con día, mes y año",
+          total: "Ingresa el total sin comas y con máximo 2 decimales, como 1200.50",
         },
       },
       {

@@ -1,5 +1,7 @@
-import { Navigate, NavigationType, Outlet, useLocation, useNavigationType } from "react-router";
+import { useState } from "react";
+import { Link, Navigate, NavigationType, Outlet, useLocation, useNavigationType } from "react-router";
 import { useSession } from "../../application/use-session";
+import { useWorkshopCheck } from "../../application/use-workshop-check";
 import { readNotice } from "../../domain/notice";
 import { ErrorState } from "../molecules/error-state";
 import { Loading } from "../molecules/loading";
@@ -9,6 +11,11 @@ import { PageLayout } from "../templates/page-layout";
 // Quien protege los datos es la API: esto evita mostrar una pantalla que no podría cargarlos.
 export function ProtectedPage() {
   const session = useSession();
+  useWorkshopCheck();
+  // El taller con el que se abrió. Pasar por el login desmonta esta página: si cambia estando abierta, otro
+  // inició sesión en otra pestaña.
+  const [workshopId, setWorkshopId] = useState<string>();
+  if (session.data && !workshopId) setWorkshopId(session.data.id);
   const { pathname, search, state } = useLocation();
   const navigationType = useNavigationType();
 
@@ -24,7 +31,7 @@ export function ProtectedPage() {
 
   if (session.isError) {
     return (
-      <PageLayout title="Sincro Taller">
+      <PageLayout title="No pudimos comprobar tu sesión">
         <ErrorState message={session.error.message} onRetry={() => void session.refetch()} />
       </PageLayout>
     );
@@ -32,6 +39,18 @@ export function ProtectedPage() {
 
   // En el estado del historial y no en la URL: un enlace no puede elegir el destino.
   if (!session.data) return <Navigate to="/login" replace state={{ from: pathname + search }} />;
+
+  if (workshopId && workshopId !== session.data.id) {
+    return (
+      <PageLayout title="Cambió el taller de la sesión">
+        <p>{session.data.workshopName} inició sesión en otra pestaña. Lo que no se había guardado aquí se descartó.</p>
+        {/* Recarga la página: la pestaña empieza de cero con el taller nuevo. */}
+        <Link to="/pedidos" reloadDocument className="button button--primary">
+          Ir a los pedidos
+        </Link>
+      </PageLayout>
+    );
+  }
 
   // El estado del historial sobrevive a una recarga y a «Atrás», que llegan como POP: sin esto, el
   // aviso se repetiría.

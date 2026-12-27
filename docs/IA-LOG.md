@@ -24,3 +24,13 @@ Origina el grupo 4 del cambio de OpenSpec `web-listado-pedidos`.
 | Qué había hecho la IA | Corrección | Dónde queda |
 | --- | --- | --- |
 | Una petición por cada letra de la búsqueda. Las reemplazadas se cancelaban, pero igual salían: escribir «jorge» rápido hacía 5. El plan dejaba la espera para «si la API lo notara» | Al escribir rápido no se debe pedir por cada letra: hace falta un debounce | `listado-de-pedidos`, «Búsqueda por cliente», y `useSearchOrders`, que espera 300 ms |
+
+## 2026-12-26 — Accesibilidad
+
+Origina el grupo 3 del cambio de OpenSpec `web-formulario-pedido`.
+
+| Qué había hecho la IA | Corrección | Dónde queda |
+| --- | --- | --- |
+| Todas las páginas se llamaban «Sincro Taller» en la pestaña. La IA lo encontró al revisar el grupo 2, pero lo dejó igual porque venía de un cambio anterior | Se corrige aunque venga de antes: la pestaña lleva también el nombre de la página | `acceso-web`, «Título de la pestaña», y `tabTitle` en `PageLayout` |
+| Mensajes que no decían cómo corregir: a `12,000.00`, que es como lo escribe la ficha, respondían «Ingresa el total en soles, con máximo 2 decimales». La IA lo informó y no lo cambió | Corregir los mensajes | `packages/schemas`, y la decisión 16 del diseño |
+| Tres mejoras que la IA propuso sin aplicarlas: errores que se anunciaban dos veces, errores que solo se distinguían por el rojo y un subrayado de foco que casi no se veía | Aplicarlas en el mismo cambio | `FormField`, `styles.css` y la decisión 17 del diseño |

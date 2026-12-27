@@ -106,10 +106,10 @@ describe("orderSchema", () => {
       expect(orderErrors({ customerPhone })).toEqual([]);
     });
 
-    it.each(["12345", "1234567890123456", "novecientos", "900 000 00x", "51+900000004", "900--000004", "-900000004"])(
+    it.each(["12345", "1234567890123456", "(01) 234-5678", "900.000.004", "01 - 2345678", "novecientos", "900 000 00x", "51+900000004", "900--000004", "-900000004"])(
       "rechaza %s",
       (customerPhone) => {
-        expect(orderErrors({ customerPhone })).toEqual(["customerPhone: Ingresa un teléfono válido"]);
+        expect(orderErrors({ customerPhone })).toEqual(["customerPhone: Ingresa un teléfono de 6 a 15 dígitos, separados solo por un espacio o un guion"]);
       },
     );
   });
@@ -125,8 +125,13 @@ describe("orderSchema", () => {
       expect(orderErrors({ measurements: {} })).toEqual([]);
     });
 
-    it.each([0, 0.9, 300.1, -5, "88", null, Number.NaN])("rechaza %s en la medida que corresponde", (bust) => {
+    it.each([0, 0.9, 300.1, -5])("rechaza %s en la medida que corresponde", (bust) => {
       expect(orderErrors({ measurements: { bust, waist: 68 } })).toEqual(["measurements.bust: Ingresa una medida entre 1 y 300 cm"]);
+    });
+
+    // NaN es lo que envía el formulario al escribir «68,5» o «abc».
+    it.each(["88", null, Number.NaN])("rechaza %s, que no es un número", (bust) => {
+      expect(orderErrors({ measurements: { bust, waist: 68 } })).toEqual(["measurements.bust: Ingresa la medida en números y sin comas, como 68.5"]);
     });
 
     it.each([
@@ -144,12 +149,14 @@ describe("orderSchema", () => {
       expect(orderSchema.parse({ ...VALID_ORDER, dueDate }).dueDate).toBe(dueDate);
     });
 
-    it.each(["2026-02-29", "2026-13-01", "25/12/2026", "2026-12-25T10:00:00Z", "2026-12-25 ", "0026-12-25", "1999-12-31", "2100-01-01"])(
-      "rechaza %s",
-      (dueDate) => {
-        expect(orderErrors({ dueDate })).toEqual(["dueDate: Ingresa una fecha válida"]);
-      },
-    );
+    it.each(["2026-02-29", "2026-13-01", "25/12/2026", "2026-12-25T10:00:00Z", "2026-12-25 "])("rechaza %s", (dueDate) => {
+      expect(orderErrors({ dueDate })).toEqual(["dueDate: Ingresa una fecha que exista, con día, mes y año"]);
+    });
+
+    // Las dos primeras son lo que entrega un campo de fecha al escribir el año «26» o «20266».
+    it.each(["0026-12-25", "20266-12-25", "1999-12-31", "2100-01-01"])("rechaza %s por su año", (dueDate) => {
+      expect(orderErrors({ dueDate })).toEqual(["dueDate: El año debe estar entre 2000 y 2099"]);
+    });
   });
 
   describe("importes", () => {
@@ -157,8 +164,8 @@ describe("orderSchema", () => {
       "rechaza %s: solo texto en soles, con máximo 2 decimales",
       (amount) => {
         expect(orderErrors({ total: amount, deposit: amount })).toEqual([
-          "total: Ingresa el total en soles, con máximo 2 decimales",
-          "deposit: Ingresa el adelanto en soles, con máximo 2 decimales",
+          "total: Ingresa el total sin comas y con máximo 2 decimales, como 1200.50",
+          "deposit: Ingresa el adelanto sin comas y con máximo 2 decimales, como 100.50",
         ]);
       },
     );
@@ -192,13 +199,13 @@ describe("orderSchema", () => {
       { field: "customerName", value: undefined, message: "Ingresa el nombre del cliente" },
       { field: "customerName", value: "", message: "Ingresa el nombre del cliente" },
       { field: "customerPhone", value: "", message: "Ingresa el teléfono del cliente" },
-      { field: "customerPhone", value: "123", message: "Ingresa un teléfono válido" },
+      { field: "customerPhone", value: "123", message: "Ingresa un teléfono de 6 a 15 dígitos, separados solo por un espacio o un guion" },
       { field: "garment", value: "", message: "Ingresa la prenda" },
       { field: "garment", value: "a".repeat(101), message: "La prenda no puede superar los 100 caracteres" },
       { field: "measurements", value: { cuello: 40 }, message: "Revisa las medidas" },
       { field: "dueDate", value: "", message: "Ingresa la fecha de entrega" },
-      { field: "dueDate", value: "25/12/2026", message: "Ingresa una fecha válida" },
-      { field: "dueDate", value: "0026-12-25", message: "Ingresa una fecha válida" },
+      { field: "dueDate", value: "25/12/2026", message: "Ingresa una fecha que exista, con día, mes y año" },
+      { field: "dueDate", value: "0026-12-25", message: "El año debe estar entre 2000 y 2099" },
       { field: "notes", value: 5, message: "Revisa las notas" },
     ])("avisa del adelanto mayor aunque $field sea inválido ($message)", ({ field, value, message }) => {
       expect(orderErrors({ [field]: value, total: "100", deposit: "200" })).toEqual([

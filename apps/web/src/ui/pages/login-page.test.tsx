@@ -4,6 +4,7 @@ import { describe, expect, test, vi } from "vitest";
 import { errorOf } from "../../testing/error-of";
 import { goOffline } from "../../testing/go-offline";
 import { logIn } from "../../testing/log-in";
+import { recordAnnouncements } from "../../testing/record-announcements";
 import { currentUrl, renderApp } from "../../testing/render-app";
 import { returnToTab } from "../../testing/return-to-tab";
 import { errorResponse, PASSWORD, rosa, server } from "../../testing/server";
@@ -73,7 +74,7 @@ describe("errores junto a cada campo", () => {
     await user.type(password(), "secreta");
     await user.click(submit());
 
-    expect(errorOf(email())).toBe("Ingresa un correo válido");
+    expect(errorOf(email())).toBe("Ingresa un correo válido, como nombre@ejemplo.com");
     expect(errorOf(password())).toBeNull();
     expect(document.activeElement).toBe(email());
   });
@@ -88,19 +89,29 @@ describe("errores junto a cada campo", () => {
     expect(document.activeElement).toBe(password());
   });
 
-  // El foco ya está en el campo y no se mueve: sin una región que ya exista, un lector de pantalla
-  // puede no leer el mensaje.
-  test("al enviar con Enter desde la contraseña vacía, su mensaje se anuncia", async () => {
+  // Un lector de pantalla ya lee cada error cuando el foco llega a su campo.
+  test("al enviar con el botón, los mensajes no se anuncian aparte", async () => {
+    const { user } = await openLogin();
+    const announcements = recordAnnouncements();
+    await user.click(submit());
+
+    expect(document.activeElement).toBe(email());
+    expect(announcements).toEqual([]);
+  });
+
+  // El foco ya está en el campo y no se mueve: sin un anuncio, un lector de pantalla no diría nada.
+  test("al enviar con Enter desde la contraseña vacía, su mensaje se anuncia en cada envío", async () => {
     const { user } = await openLogin();
     await user.type(email(), rosa.email);
     await user.tab();
-    const region = password().parentElement?.querySelector("[aria-live=polite]");
-    expect(region?.textContent).toBe("");
+    const announcements = recordAnnouncements();
     await user.keyboard("{Enter}");
 
     expect(document.activeElement).toBe(password());
     expect(errorOf(password())).toBe("Ingresa tu contraseña");
-    expect(region?.textContent).toBe("Ingresa tu contraseña");
+    expect(announcements).toEqual(["Ingresa tu contraseña"]);
+    await user.keyboard("{Enter}");
+    expect(announcements).toEqual(["Ingresa tu contraseña", "Ingresa tu contraseña"]);
   });
 
   test("al corregir y enviar, los mensajes desaparecen y la petición se envía", async () => {

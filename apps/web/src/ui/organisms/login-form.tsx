@@ -19,6 +19,8 @@ export function LoginForm() {
     if (!result.success) {
       // Quita el aviso del envío anterior: ya no corresponde a lo que está escrito.
       login.reset();
+      // Primero se quitan los anteriores: un lector de pantalla no repite un mensaje que no cambió.
+      flushSync(() => setErrors({}));
       // Los errores se escriben antes de mover el foco, para que el lector de pantalla los lea.
       flushSync(() => setErrors(toFieldErrors(result.error)));
       form.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();

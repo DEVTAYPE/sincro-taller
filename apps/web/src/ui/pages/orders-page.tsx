@@ -55,6 +55,7 @@ function ResultsMessage({ view, query, onNavigate }: ResultsMessageProps) {
 
 export function OrdersPage() {
   const { pathname, search } = useLocation();
+  const listPath = pathname + search;
   const [searchParams] = useSearchParams();
   const query = readOrderQuery(searchParams);
   const orders = useSearchOrders(query);
@@ -86,7 +87,7 @@ export function OrdersPage() {
   return (
     <PageLayout title="Pedidos">
       {/* La dirección del listado viaja con el enlace, para volver con los mismos filtros. */}
-      <Link to="/pedidos/nuevo" state={{ from: pathname + search }} className="button button--primary">
+      <Link to="/pedidos/nuevo" state={{ from: listPath }} className="button button--primary">
         Nuevo pedido
       </Link>
       <OrderSearch query={query} />
@@ -98,7 +99,7 @@ export function OrdersPage() {
         {/* La región existe siempre: si apareciera ya con su texto, no siempre se anunciaría. */}
         <div role="status">
           {isUpdating ? (
-            <Loading>Cargando pedidos…</Loading>
+            <Loading immediate>Cargando pedidos…</Loading>
           ) : (
             // La clave crea un elemento nuevo con cada filtro: un lector de pantalla no repite un
             // mensaje igual al anterior, y dos estados pueden tener los mismos pedidos.
@@ -108,7 +109,7 @@ export function OrdersPage() {
         {view.kind === "error" && <ErrorState message={view.message} onRetry={handleRetry} />}
         {view.kind === "list" && (
           <>
-            <OrderList orders={view.result.orders} isUpdating={isUpdating} />
+            <OrderList orders={view.result.orders} listPath={listPath} isUpdating={isUpdating} />
             {/* Hasta que llega la respuesta, el número de páginas es el de los filtros anteriores: se
                 podría ofrecer una que no existe. */}
             {!isUpdating && <Pagination query={query} totalPages={view.result.totalPages} onNavigate={handleNavigate} />}

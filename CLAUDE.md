@@ -53,6 +53,7 @@ Una sola traducción por término.
 | --- | --- |
 | Taller que inicia sesión | `User`; su nombre es `workshopName` |
 | Pedido | `Order` |
+| Ficha: la pantalla con los datos de un pedido | `OrderPage`, `OrderSheet` |
 | Cliente | `customerName`, `customerPhone` |
 | Prenda, medidas, notas | `garment`, `measurements`, `notes` |
 | Fecha de entrega | `dueDate` |

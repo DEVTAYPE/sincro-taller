@@ -3,7 +3,7 @@ import { ApiError, request, send } from "./api-client";
 
 // No tener sesión es una respuesta válida y no un fallo: por eso el 401 es null. Los demás
 // errores se propagan, para no tratar como desconectado a quien sí tiene sesión.
-export async function fetchSession(signal: AbortSignal): Promise<SessionUser | null> {
+export async function fetchSession(signal?: AbortSignal): Promise<SessionUser | null> {
   try {
     return await request(sessionUserSchema, "/api/auth/me", { signal });
   } catch (error) {

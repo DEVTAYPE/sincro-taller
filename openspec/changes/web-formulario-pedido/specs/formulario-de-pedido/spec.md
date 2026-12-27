@@ -52,15 +52,31 @@ Antes de tener el pedido, la página de edición SHALL mostrar un estado de carg
 - **THEN** aparece «No encontramos el pedido» con un enlace al listado, sin «Reintentar»
 
 ### Requirement: Validación con el esquema compartido
-Al enviar, el formulario SHALL validar con el esquema compartido y mostrar su mensaje junto a cada campo inválido, asociado a él para las tecnologías de asistencia. Con datos inválidos MUST NOT llamar a la API. Un texto que no es un número en una medida MUST producir un error, y no descartarse.
+Al enviar, el formulario SHALL validar con el esquema compartido y mostrar su mensaje junto a cada campo inválido, asociado a él para las tecnologías de asistencia y reconocible sin depender del color. Con datos inválidos MUST NOT llamar a la API. Un texto que no es un número en una medida MUST producir un error, y no descartarse.
 
 #### Scenario: Formulario vacío
 - **WHEN** se envía el formulario de creación sin llenar
 - **THEN** aparecen, cada uno en su campo, «Ingresa el nombre del cliente», «Ingresa el teléfono del cliente», «Ingresa la prenda», «Ingresa la fecha de entrega», «Ingresa el total» e «Ingresa el adelanto. Si no hubo, escribe 0», y no se envía ninguna petición
 
 #### Scenario: Medida inválida
-- **WHEN** se escribe `301` o `abc` en el busto y se envía
-- **THEN** aparece «Ingresa una medida entre 1 y 300 cm» solo en el busto
+- **WHEN** se escribe `301`, `abc`, `68,5` o `1e2` en el busto y se envía
+- **THEN** aparece, solo en el busto, «Ingresa una medida entre 1 y 300 cm» en el primer caso e «Ingresa la medida en números y sin comas, como 68.5» en los demás
+
+#### Scenario: Medida con solo espacios
+- **WHEN** el busto contiene un espacio y se envía el formulario
+- **THEN** el pedido se guarda sin esa medida, igual que si estuviera vacía
+
+#### Scenario: Fecha incompleta o que no existe
+- **WHEN** en la fecha se escribe solo el día y el mes, o `31/02/2026`
+- **THEN** aparece «Ingresa una fecha que exista, con día, mes y año» en la fecha, y no el mensaje de una fecha vacía
+
+#### Scenario: Año con una cifra de más
+- **WHEN** en la fecha se escribe el año `20266`
+- **THEN** aparece «El año debe estar entre 2000 y 2099» en la fecha
+
+#### Scenario: Total copiado de la ficha
+- **WHEN** el total es `12,000.00`, como lo muestra la ficha
+- **THEN** aparece «Ingresa el total sin comas y con máximo 2 decimales, como 1200.50» en el total
 
 #### Scenario: Adelanto mayor que el total
 - **WHEN** el total es `100`, el adelanto es `200` y falta el cliente
@@ -74,7 +90,7 @@ Al enviar, el formulario SHALL validar con el esquema compartido y mostrar su me
 Los errores por campo de una respuesta 400 SHALL mostrarse en el mismo campo, con el mismo formato y la misma asociación que los del formulario. Lo escrito MUST conservarse. Si ningún error corresponde a un campo visible, el mensaje general MUST mostrarse como aviso.
 
 #### Scenario: Teléfono rechazado por la API
-- **WHEN** el formulario acepta los datos y la API responde 400 con «Ingresa un teléfono válido» en `customerPhone`
+- **WHEN** el formulario acepta los datos y la API responde 400 con «Ingresa un teléfono de 6 a 15 dígitos, separados solo por un espacio o un guion» en `customerPhone`
 - **THEN** el mensaje aparece en el teléfono igual que si lo hubiera detectado el formulario, sin aviso general, y todo lo escrito se conserva
 
 #### Scenario: Medida rechazada por la API
@@ -86,7 +102,7 @@ Los errores por campo de una respuesta 400 SHALL mostrarse en el mismo campo, co
 - **THEN** aparece el mensaje general de la respuesta como aviso
 
 ### Requirement: Foco en el primer campo con error
-Cuando un envío termina con errores en los campos, el foco SHALL pasar al primero de ellos en el orden de la pantalla, tanto si los detecta el formulario como si los devuelve la API.
+Cuando un envío termina con errores en los campos, el foco SHALL pasar al primero de ellos en el orden de la pantalla, tanto si los detecta el formulario como si los devuelve la API. En cada envío, el error de ese campo MUST anunciarse una sola vez, y los demás, recién cuando el foco llegue a ellos.
 
 #### Scenario: Error detectado por el formulario
 - **WHEN** se envía el formulario con la prenda y el total inválidos
@@ -95,6 +111,10 @@ Cuando un envío termina con errores en los campos, el foco SHALL pasar al prime
 #### Scenario: Error devuelto por la API
 - **WHEN** la API responde 400 con errores en `deposit` y en `customerPhone`
 - **THEN** el foco queda en el teléfono
+
+#### Scenario: Error en el campo que ya tiene el foco
+- **WHEN** se pulsa Enter en el teléfono, y la API lo rechaza dos veces con el mismo mensaje
+- **THEN** el mensaje se anuncia las dos veces, aunque el foco no se mueva
 
 ### Requirement: Saldo calculado al escribir
 El formulario SHALL mostrar el saldo en soles, total menos adelanto, y actualizarlo mientras se escribe. Si un importe falta o es inválido, o el adelanto supera el total, MUST NOT mostrar ningún importe.
@@ -127,7 +147,7 @@ Si guardar falla por el servidor o por la conexión, el formulario SHALL mostrar
 - **THEN** aparece «No encontramos el pedido» como aviso, y lo escrito se conserva
 
 ### Requirement: Creación sin confirmar
-Si al crear un pedido no llega una respuesta de la API que se pueda leer, el formulario SHALL avisar que no se sabe si el pedido se creó y ofrecer un enlace que lo busca por cliente en otra pestaña. Lo escrito MUST conservarse, y MUST poder enviarse otra vez.
+Si al crear un pedido no llega una respuesta de la API que se pueda leer, el formulario SHALL avisar que no se sabe si el pedido se creó y ofrecer un enlace que lo busca por cliente en otra pestaña. Si el pedido no llegó a enviarse, MUST mostrar el motivo sin pedir que se busque. Lo escrito MUST conservarse, y MUST poder enviarse otra vez.
 
 #### Scenario: Conexión cortada al crear
 - **WHEN** se envía un pedido nuevo de «Lucía Fernández» y la conexión se corta antes de recibir la respuesta
@@ -140,6 +160,10 @@ Si al crear un pedido no llega una respuesta de la API que se pueda leer, el for
 #### Scenario: Fallo informado por la API
 - **WHEN** la API responde 500 al crear
 - **THEN** aparece el mensaje de la API, sin el enlace para buscar el pedido
+
+#### Scenario: Sin conexión desde antes de crear
+- **WHEN** se envía un pedido nuevo cuando ya no hay conexión
+- **THEN** aparece «No pudimos conectar con el servicio. Inténtalo de nuevo más tarde», sin el enlace para buscar el pedido, y lo escrito se conserva
 
 ### Requirement: Sesión vencida al guardar
 Si la sesión venció, guardar SHALL mostrar un aviso con un enlace que abre el inicio de sesión en otra pestaña. La web MUST NOT salir del formulario ni borrar lo escrito.

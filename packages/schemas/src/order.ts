@@ -16,7 +16,7 @@ const MEASUREMENT_RANGE = "Ingresa una medida entre 1 y 300 cm";
 // desconocida es un error. Descartarla perdería el dato sin avisar.
 export const measurementsSchema = z.partialRecord(
   z.enum(MEASUREMENTS),
-  z.number(MEASUREMENT_RANGE).min(1, MEASUREMENT_RANGE).max(300, MEASUREMENT_RANGE),
+  z.number("Ingresa la medida en números y sin comas, como 68.5").min(1, MEASUREMENT_RANGE).max(300, MEASUREMENT_RANGE),
   "Revisa las medidas",
 );
 
@@ -32,7 +32,8 @@ function requiredText(missing: string) {
 }
 
 // En soles y como texto, tal como se escribe en el formulario: un número ya podría traer un
-// error de redondeo. Quien lo guarda lo convierte con solesToCents.
+// error de redondeo. Quien lo guarda lo convierte con solesToCents. Sin comas: habría que adivinar si
+// «1,200» son mil doscientos soles o uno con veinte.
 function amount(missing: string, invalid: string) {
   return z
     .string({ error: ({ input }) => (input === undefined ? missing : invalid) })
@@ -41,9 +42,10 @@ function amount(missing: string, invalid: string) {
     .regex(/^\d+(\.\d{1,2})?$/, { error: invalid, abort: true });
 }
 
+const INVALID_YEAR = "El año debe estar entre 2000 y 2099";
+
 // Cabe con holgura en la columna, un entero de 32 bits.
 const MAX_TOTAL_CENTS = 99_999_999;
-const INVALID_DATE = "Ingresa una fecha válida";
 
 // Cada "pipe" corta en el primer fallo, para dar un solo mensaje por campo. Con "abort", Zod
 // también omitiría la regla del adelanto: solo lo usan los importes, que sin ser válidos no
@@ -51,21 +53,25 @@ const INVALID_DATE = "Ingresa una fecha válida";
 const orderFields = z.object({
   customerName: requiredText("Ingresa el nombre del cliente").max(100, "El nombre no puede superar los 100 caracteres"),
   // De 6 a 15 dígitos, con un "+" inicial opcional: hay clientes con número fijo o extranjero.
-  customerPhone: requiredText("Ingresa el teléfono del cliente").pipe(z.string().regex(/^\+?\d([ -]?\d){5,14}$/, "Ingresa un teléfono válido")),
+  customerPhone: requiredText("Ingresa el teléfono del cliente").pipe(
+    z.string().regex(/^\+?\d([ -]?\d){5,14}$/, "Ingresa un teléfono de 6 a 15 dígitos, separados solo por un espacio o un guion"),
+  ),
   garment: requiredText("Ingresa la prenda").max(100, "La prenda no puede superar los 100 caracteres"),
   measurements: measurementsSchema,
   // Texto y no Date: con hora, la zona horaria podría moverla de día. Solo años 20xx: en un
-  // campo de fecha, escribir el año "26" produce 0026.
+  // campo de fecha, escribir el año "26" produce 0026. También admite años de 5 o 6 cifras, que se
+  // revisan antes: z.iso.date respondería que la fecha no existe.
   dueDate: z
     .string("Ingresa la fecha de entrega")
     .min(1, "Ingresa la fecha de entrega")
-    .pipe(z.iso.date(INVALID_DATE))
-    .pipe(z.string().startsWith("20", INVALID_DATE)),
-  total: amount("Ingresa el total", "Ingresa el total en soles, con máximo 2 decimales")
+    .pipe(z.string().regex(/^(?!\d{5})/, INVALID_YEAR))
+    .pipe(z.iso.date("Ingresa una fecha que exista, con día, mes y año"))
+    .pipe(z.string().startsWith("20", INVALID_YEAR)),
+  total: amount("Ingresa el total", "Ingresa el total sin comas y con máximo 2 decimales, como 1200.50")
     .refine((total) => solesToCents(total) > 0, "El total debe ser mayor que cero")
     .refine((total) => solesToCents(total) <= MAX_TOTAL_CENTS, "El total no puede superar S/ 999999.99"),
   // Obligatorio aunque sea 0: con un valor por defecto, una edición que lo olvide lo borraría.
-  deposit: amount("Ingresa el adelanto. Si no hubo, escribe 0", "Ingresa el adelanto en soles, con máximo 2 decimales"),
+  deposit: amount("Ingresa el adelanto. Si no hubo, escribe 0", "Ingresa el adelanto sin comas y con máximo 2 decimales, como 100.50"),
   notes: z
     .string("Revisa las notas")
     .overwrite(cleanText)

@@ -1,36 +1,24 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import type { UserEvent } from "@testing-library/user-event";
-import { delay, http, HttpResponse } from "msw";
+import { delay, HttpResponse } from "msw";
 import { beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { buildOrder } from "../../testing/build-order";
 import { errorOf } from "../../testing/error-of";
+import { findStatus } from "../../testing/find-status";
+import { hold } from "../../testing/hold";
+import { mockSaves } from "../../testing/mock-saves";
+import { balance, errors, field, fill, LABELS, written } from "../../testing/order-form-fields";
+import { recordAnnouncements } from "../../testing/record-announcements";
 import { currentUrl, reloadApp, renderApp } from "../../testing/render-app";
-import { errorResponse, rosa, server, setOrders, setSession } from "../../testing/server";
+import { errorResponse, rosa, setOrders, setSession } from "../../testing/server";
 
 const INVALID_DATA = "Revisa los datos ingresados";
 const UNEXPECTED = "Ocurrió un error inesperado. Inténtalo de nuevo";
 const UNCONFIRMED = "No pudimos confirmar si el pedido se creó. Búscalo en tus pedidos antes de guardar otra vez";
 const NO_BALANCE = "Saldo: se calcula con el total y el adelanto";
-
-// Todos los campos, en el orden de la pantalla.
-const LABELS = [
-  "Cliente",
-  "Teléfono",
-  "Prenda",
-  "Fecha de entrega",
-  "Busto",
-  "Cintura",
-  "Cadera",
-  "Largo",
-  "Cuello",
-  "Pecho",
-  "Hombro",
-  "Manga",
-  "Tiro",
-  "Total en soles",
-  "Adelanto en soles",
-  "Notas (opcional)",
-];
+const INVALID_PHONE = "Ingresa un teléfono de 6 a 15 dígitos, separados solo por un espacio o un guion";
+const OUT_OF_RANGE = "Ingresa una medida entre 1 y 300 cm";
+const NOT_A_NUMBER = "Ingresa la medida en números y sin comas, como 68.5";
 
 // Un pedido válido, tal como lo escribe el taller.
 const COMPLETE: Record<string, string> = {
@@ -45,33 +33,10 @@ const COMPLETE: Record<string, string> = {
   "Notas (opcional)": "Traerá los zapatos a la primera prueba.",
 };
 
-const field = (label: string) => screen.getByLabelText<HTMLInputElement>(label);
 const submit = () => screen.getByRole("button", { name: "Crear pedido" });
 const cancel = () => screen.getByRole("link", { name: "Cancelar" });
-const balance = () => screen.getByText(/^Saldo/).textContent;
 const findTitle = (name: string) => screen.findByRole("heading", { level: 1, name });
-const findOrderPage = () => findTitle("Pedido");
-
-// Un dato de cada campo junto a su etiqueta, sin los campos que no lo tienen.
-function readFields(read: (field: HTMLInputElement) => string | null): Record<string, string> {
-  const found: Record<string, string> = {};
-  for (const label of LABELS) {
-    const value = read(field(label));
-    if (value) found[label] = value;
-  }
-  return found;
-}
-
-const written = () => readFields((input) => input.value);
-const errors = () => readFields(errorOf);
-
-// Pega cada texto: letra por letra tardaría mucho más. La escritura la cubre la prueba del teclado.
-async function fill(user: UserEvent, values: Record<string, string>): Promise<void> {
-  for (const [label, value] of Object.entries(values)) {
-    await user.clear(field(label));
-    await user.paste(value);
-  }
-}
+const findOrderPage = () => findTitle("Pedido de Lucía Fernández");
 
 async function openForm() {
   const app = renderApp("/pedidos/nuevo");
@@ -85,35 +50,7 @@ async function openFormFromList(user: UserEvent): Promise<void> {
   await findTitle("Nuevo pedido");
 }
 
-// Espera el mensaje de la región que anuncian los lectores de pantalla.
-async function findStatus(message: string): Promise<void> {
-  await waitFor(() => expect(screen.getByRole("status").textContent).toBe(message));
-}
-
-// Anota lo que recibe la API al crear. Responde con cada respuesta indicada, en orden, y después
-// como siempre.
-function mockCreations(...responses: (() => Response)[]): unknown[] {
-  const bodies: unknown[] = [];
-  server.use(
-    http.post("/api/orders", async ({ request }) => {
-      // Una copia: el cuerpo se lee una sola vez, y también lo necesita la respuesta habitual.
-      bodies.push(await request.clone().json());
-      return responses.shift()?.();
-    }),
-  );
-  return bodies;
-}
-
-// Retiene las respuestas de la API, al crear o al listar, hasta llamar a la función que devuelve.
-function hold(method: "get" | "post"): () => void {
-  let release = (): void => undefined;
-  const pending = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  // Al no devolver nada, MSW sigue con la respuesta habitual.
-  server.use(http[method]("/api/orders", () => pending));
-  return release;
-}
+const mockCreations = (...responses: (() => Response)[]) => mockSaves("post", ...responses);
 
 beforeEach(() => setSession(rosa));
 
@@ -136,13 +73,35 @@ describe("validación con el esquema compartido", () => {
     expect(creations).toEqual([]);
   });
 
-  test.each(["301", "abc"])("con «%s» en el busto, avisa solo en él", async (text) => {
+  test.each([
+    ["Busto", "301", OUT_OF_RANGE],
+    ["Busto", "abc", NOT_A_NUMBER],
+    ["Busto", "68,5", NOT_A_NUMBER],
+    ["Teléfono", "(01) 234-5678", INVALID_PHONE],
+    ["Teléfono", "900.000.004", INVALID_PHONE],
+    ["Fecha de entrega", "20266-12-25", "El año debe estar entre 2000 y 2099"],
+    // Como lo muestra la ficha.
+    ["Total en soles", "12,000.00", "Ingresa el total sin comas y con máximo 2 decimales, como 1200.50"],
+  ])("%s con «%s»: avisa solo en ese campo y dice cómo corregirlo", async (label, text, message) => {
     const { user } = await openForm();
-    await fill(user, { ...COMPLETE, Busto: text });
+    await fill(user, { ...COMPLETE, [label]: text });
     await user.click(submit());
 
-    expect(errors()).toEqual({ Busto: "Ingresa una medida entre 1 y 300 cm" });
-    expect(field("Busto").value).toBe(text);
+    expect(errors()).toEqual({ [label]: message });
+    expect(field(label).value).toBe(text);
+  });
+
+  test("una fecha incompleta o que no existe no se confunde con una vacía", async () => {
+    const { user } = await openForm();
+    await fill(user, { ...COMPLETE, "Fecha de entrega": "" });
+    // Con «31/02/2026», el navegador entrega un texto vacío y solo lo distingue así. jsdom no lo imita.
+    const badInput = vi.spyOn(field("Fecha de entrega").validity, "badInput", "get").mockReturnValue(true);
+    await user.click(submit());
+    expect(errors()).toEqual({ "Fecha de entrega": "Ingresa una fecha que exista, con día, mes y año" });
+
+    badInput.mockRestore();
+    await user.click(submit());
+    expect(errors()).toEqual({ "Fecha de entrega": "Ingresa la fecha de entrega" });
   });
 
   test("un adelanto mayor que el total se avisa junto con los demás errores", async () => {
@@ -171,8 +130,8 @@ describe("validación con el esquema compartido", () => {
 
 describe("errores 400 de la API", () => {
   test.each([
-    ["Teléfono", "customerPhone", "Ingresa un teléfono válido"],
-    ["Busto", "measurements.bust", "Ingresa una medida entre 1 y 300 cm"],
+    ["Teléfono", "customerPhone", INVALID_PHONE],
+    ["Busto", "measurements.bust", OUT_OF_RANGE],
   ])("el de %s aparece en su campo, sin aviso general, y lo escrito se conserva", async (label, path, message) => {
     mockCreations(() => errorResponse(400, INVALID_DATA, { [path]: message }));
     const { user } = await openForm();
@@ -200,8 +159,8 @@ describe("errores 400 de la API", () => {
 
   // El punto 2 del núcleo: quien usa el formulario no puede distinguir de dónde viene el error.
   test.each([
-    ["Teléfono", "customerPhone", "123", "Ingresa un teléfono válido"],
-    ["Busto", "measurements.bust", "301", "Ingresa una medida entre 1 y 300 cm"],
+    ["Teléfono", "customerPhone", "123", INVALID_PHONE],
+    ["Busto", "measurements.bust", "301", OUT_OF_RANGE],
     ["Adelanto en soles", "deposit", "351", "El adelanto no puede superar el total"],
   ])("el error de %s es idéntico si lo detecta el formulario o la API", async (label, path, invalid, message) => {
     const perceive = () => ({
@@ -243,7 +202,7 @@ describe("foco en el primer campo con error", () => {
     mockCreations(() =>
       errorResponse(400, INVALID_DATA, {
         deposit: "El adelanto no puede superar el total",
-        customerPhone: "Ingresa un teléfono válido",
+        customerPhone: INVALID_PHONE,
       }),
     );
     const { user } = await openForm();
@@ -252,6 +211,34 @@ describe("foco en el primer campo con error", () => {
 
     await waitFor(() => expect(document.activeElement).toBe(field("Teléfono")));
     expect(Object.keys(errors())).toEqual(["Teléfono", "Adelanto en soles"]);
+  });
+
+  test("si ya lo tenía, su error se anuncia en cada envío, lo detecte el formulario o la API", async () => {
+    mockCreations(() => errorResponse(400, INVALID_DATA, { customerPhone: INVALID_PHONE }));
+    const { user } = await openForm();
+    await fill(user, { ...COMPLETE, Teléfono: "123" });
+    await user.click(field("Teléfono"));
+    const announcements = recordAnnouncements();
+
+    await user.keyboard("{Enter}");
+    expect(announcements).toEqual([INVALID_PHONE]);
+    await user.keyboard("{Enter}");
+    expect(announcements).toEqual([INVALID_PHONE, INVALID_PHONE]);
+    // Ahora el formulario acepta el dato, y es la API quien lo rechaza.
+    await user.keyboard("456{Enter}");
+    await waitFor(() => expect(announcements).toEqual([INVALID_PHONE, INVALID_PHONE, "Guardando…", INVALID_PHONE]));
+    expect(document.activeElement).toBe(field("Teléfono"));
+  });
+
+  test("al pasar de otro campo que también tiene un error, ese no se anuncia", async () => {
+    const { user } = await openForm();
+    await fill(user, { ...COMPLETE, Cliente: "", "Total en soles": "0" });
+    await user.click(field("Total en soles"));
+    await user.keyboard("{Enter}");
+
+    expect(document.activeElement).toBe(field("Cliente"));
+    expect(Object.keys(errors())).toEqual(["Cliente", "Total en soles"]);
+    expect(document.querySelector("[aria-live=polite]:not(:empty)")).toBeNull();
   });
 });
 
@@ -496,6 +483,7 @@ describe("un solo envío a la vez", () => {
 describe("después de guardar", () => {
   test("muestra la ficha del pedido creado, con el foco en el título y un aviso anunciado", async () => {
     const created = buildOrder();
+    setOrders(rosa, [created]);
     mockCreations(() => HttpResponse.json(created, { status: 201 }));
     const { user } = await openForm();
     const regions = [...document.querySelectorAll("[aria-live=polite]")];

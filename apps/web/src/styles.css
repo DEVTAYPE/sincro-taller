@@ -86,13 +86,15 @@ a {
   font-size: 2.25rem;
   font-weight: 600;
   line-height: 1.15;
+  /* El de la ficha lleva el nombre del cliente: uno largo se parte en vez de ensanchar la página. */
+  overflow-wrap: anywhere;
 }
 
 /* Reciben el foco desde el código, pero no son controles: una marca basta para ubicarse. */
 .page-title:focus-visible,
 .results__title:focus-visible {
   outline: none;
-  text-decoration: underline 0.25rem var(--color-tape);
+  text-decoration: underline 0.25rem var(--color-cloth);
   text-underline-offset: 0.25em;
 }
 
@@ -148,7 +150,12 @@ a {
   font-weight: 600;
 }
 
+/* La línea lo distingue de otros textos sin depender del color. */
 .form-field__error {
+  /* Para que no toque el marco de foco del campo. */
+  margin-top: var(--space-1);
+  padding-left: var(--space-2);
+  border-left: 0.25rem solid;
   color: var(--color-error);
 }
 
@@ -181,8 +188,11 @@ a {
 
 /* Avisos y estados */
 
+/* El borde toma el color del texto: el fondo casi no se distingue del de la página, y en el modo de
+   contraste alto de Windows desaparece. */
 .notice {
   padding: var(--space-3) var(--space-4);
+  border: 0.0625rem solid;
   border-radius: var(--radius);
 }
 
@@ -362,6 +372,7 @@ a {
 
 /* Durante un error queda vacía, pero debe seguir en la página: display: none la quitaría para los
    lectores de pantalla. Así solo deja de ocupar una fila. */
+.page > [role="status"]:empty,
 .results > [role="status"]:empty {
   position: absolute;
 }
@@ -394,31 +405,49 @@ a {
   border-top: 0.0625rem solid var(--color-chalk-dark);
 }
 
-/* En celular, cada dato va en su línea, junto a su nombre. */
-.order {
+/* En celular, cada dato va en su línea, junto a su nombre. Con la página ampliada va debajo, para que un
+   importe o un teléfono no se parta entre dos cifras. */
+.order,
+.order-sheet__data {
   display: grid;
   gap: var(--space-1);
   margin: 0;
   padding: var(--space-3) var(--space-4);
 }
 
-.order > div {
-  display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr);
-  gap: var(--space-3);
+.order > div,
+.order-sheet__data > div {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
 }
 
-.order dt {
+.order dt,
+.order-sheet dt {
+  flex: 0 0 4.5rem;
   color: var(--color-muted);
 }
 
-.order dd {
+.order dd,
+.order-sheet dd {
+  flex: 1 1 8rem;
   margin: 0;
   overflow-wrap: anywhere;
 }
 
 .order__customer {
   font-weight: 600;
+}
+
+/* Agranda la zona que se toca con el dedo a la altura de la fila, sin mover nada. */
+.order__customer a {
+  position: relative;
+}
+
+.order__customer a::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--space-3)) 0;
 }
 
 .order__balance {
@@ -485,6 +514,77 @@ a {
 
 .status--delivered {
   --status-color: #2a3f86;
+}
+
+/* Ficha del pedido */
+
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.order-sheet {
+  width: 100%;
+  border: 0.0625rem solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.order-sheet__section {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-top: 0.0625rem solid var(--color-chalk-dark);
+}
+
+.order-sheet__section h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* auto-fill y no auto-fit: con pocas medidas, cada una conserva su ancho en vez de estirarse. En
+   pantallas anchas, las nueve caben en una fila. */
+.order-sheet__measurements {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+}
+
+/* La cinta métrica otra vez: es lo que se busca en la ficha al momento de cortar. */
+.order-sheet__measurements > div {
+  padding-top: var(--space-2);
+  border-top: 0.1875rem solid var(--color-tape);
+}
+
+.order-sheet__measurements dd {
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* Las líneas que se escribieron se conservan. */
+.order-sheet__notes {
+  max-width: 40rem;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+/* En pantallas anchas, los ocho datos forman dos filas de cuatro. */
+@media (min-width: 48rem) {
+  .order-sheet__data {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+
+  .order-sheet__data > div {
+    display: block;
+  }
 }
 
 /* Páginas */

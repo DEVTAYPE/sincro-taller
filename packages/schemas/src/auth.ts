@@ -8,7 +8,7 @@ export const loginSchema = z.object({
     .trim()
     .toLowerCase()
     .min(1, "Ingresa tu correo")
-    .pipe(z.email("Ingresa un correo válido")),
+    .pipe(z.email("Ingresa un correo válido, como nombre@ejemplo.com")),
   // Sin recortar ni exigir longitud: esa regla corresponde al registro.
   password: z.string("Ingresa tu contraseña").min(1, "Ingresa tu contraseña"),
 });

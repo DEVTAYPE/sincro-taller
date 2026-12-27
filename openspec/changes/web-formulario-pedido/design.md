@@ -56,30 +56,32 @@ Antes de escribir este plan se probaron, fuera del repositorio, los puntos dudos
 ```
 packages/schemas/src/
   money.ts            + centsToSoles
-  order.ts            exporta MEASUREMENTS
+  order.ts *          exporta MEASUREMENTS; mensajes que dicen cómo corregir
+  auth.ts *           mensaje del correo
 apps/web/src/
   app.tsx             + /pedidos/nuevo, /pedidos/:id y /pedidos/:id/editar, dentro de ProtectedPage
   domain/             order-form.ts     measurements.ts   notice.ts
   infrastructure/     api-client.ts *   orders-api.ts *
-  application/        use-order.ts      use-save-order.ts
+  application/        use-order.ts      use-save-order.ts  use-workshop-check.ts
   ui/atoms/           text-area.tsx
-  ui/molecules/       form-field.tsx *  status-badge.tsx
-  ui/organisms/       order-form.tsx    order-sheet.tsx   order-list.tsx *
-  ui/templates/       order-fallback.tsx
+  ui/molecules/       form-field.tsx *  status-badge.tsx  loading.tsx *
+  ui/organisms/       order-form.tsx    order-sheet.tsx   order-list.tsx *   login-form.tsx *
+  ui/templates/       order-fallback.tsx  page-layout.tsx *
   ui/pages/           new-order-page.tsx  edit-order-page.tsx  order-page.tsx
                       orders-page.tsx *   protected-page.tsx *
-  testing/            server.ts *       error-of.ts
+  testing/            server.ts *       error-of.ts       find-status.ts     hold.ts
+                      mock-saves.ts     order-form-fields.ts  read-sheet.ts  record-announcements.ts
 ```
 
-`*` ya existe y se modifica. `error-of.ts` sale de `login-page.test.tsx`, para que las dos pruebas comprueben la asociación del error de la misma forma. `status-badge.tsx` sale de `order-list.tsx`, porque la ficha muestra el mismo estado.
+`*` ya existe y se modifica. `error-of.ts` sale de `login-page.test.tsx`, para que las dos pruebas comprueben la asociación del error de la misma forma. `status-badge.tsx` sale de `order-list.tsx`, porque la ficha muestra el mismo estado. Las demás ayudas de `testing/` las comparten las pruebas de creación, edición y ficha: retener una respuesta, anotar lo que se guarda y leer los campos, la ficha o los anuncios.
 
 ### 3. De los campos al esquema
 
 `readOrderForm(formData)`, en `domain/`, arma lo que recibe `orderSchema.safeParse`. Cada campo se llama como la ruta de su error (`customerPhone`, `measurements.bust`): el mensaje encuentra su campo sin una tabla de equivalencias, venga de donde venga.
 
-- **Una medida vacía se omite**, y cualquier otro texto pasa por `Number`. Con `abc` da `NaN`, que el esquema ya rechaza con su mensaje. No se filtra nada más: sería una regla propia de la web.
+- **Una medida vacía, o con solo espacios, se omite.** Cualquier otro texto pasa por `Number` y, si no es un número, da `NaN`, que el esquema ya rechaza con su mensaje. Con letras se da siempre por inválido: `Number` leería `1e2` como 100 y `0x58` como 88. No se filtra nada más: sería una regla propia de la web.
 - **Medidas e importes usan `type="text"` con `inputMode="decimal"`**. Con `type="number"`, el navegador entrega un texto vacío cuando lo escrito no es un número, y la medida se perdería sin aviso.
-- **La fecha usa `type="date"`**, que ya entrega `YYYY-MM-DD`.
+- **La fecha usa `type="date"`**, que ya entrega `YYYY-MM-DD`. Si está incompleta o no existe, entrega un texto vacío, igual que si no se hubiera escrito nada. El navegador los distingue con `validity.badInput`, y el formulario envía entonces al esquema un texto que no es una fecha, para que responda con el mensaje que corresponde.
 - **`MEASUREMENT_LABELS`** es un `Record<keyof Measurements, string>`: si se agrega una medida y falta su texto, no compila. El orden es el de `MEASUREMENTS`, exportada como `ORDER_STATUSES`.
 
 *Alternativa:* una librería de formularios. Es una dependencia nueva y el patrón del login ya alcanza.
@@ -120,8 +122,9 @@ Al aparecer, el aviso se desplaza a la vista sin mover el foco. Está junto al b
 
 `useSaveOrder(id?)` crea o edita según reciba un `id`. Su `onSuccess`:
 
-1. Escribe el pedido de la respuesta en `["order", id]`: la ficha aparece completa, sin carga.
-2. Vacía las consultas `["orders"]` con `resetQueries`, que además vuelve a pedir la que esté en pantalla. No se puede corregir la lista guardada, porque un cambio de fecha mueve el pedido de página.
+1. Cancela la consulta en curso de ese pedido. Quien pulsó «Cancelar» durante el envío ya está en la ficha, que lo consulta otra vez: esa respuesta puede ser anterior al cambio, llegar después y tapar lo guardado.
+2. Escribe el pedido de la respuesta en `["order", id]`: la ficha aparece completa, sin carga.
+3. Vacía las consultas `["orders"]` con `resetQueries`, que además vuelve a pedir la que esté en pantalla. No se puede corregir la lista guardada, porque un cambio de fecha mueve el pedido de página.
 
 *Alternativas:* con `invalidateQueries`, al volver se vería un instante el pedido anterior, sin ninguna marca de actualización. Con `removeQueries`, lo previsto al principio, el listado de quien pulsó «Cancelar» durante el envío no mostraría el pedido, o se quedaría en «Cargando pedidos…»: esa función no avisa a la pantalla que usa la consulta.
 
@@ -149,7 +152,7 @@ La navegación va en el `onSuccess` de `mutate`, que no se ejecuta si el formula
 
 ### 8. Sesión vencida al guardar
 
-Un 401 al guardar muestra el aviso de la API con un enlace a `/login` en otra pestaña. La cookie es la misma, así que después basta con volver y guardar. No se agrega `MutationCache`.
+Un 401 al guardar muestra el aviso de la API con un enlace a `/login` en otra pestaña. La cookie es la misma, así que después basta con volver y guardar. La decisión 18 cubre que quien inicie sesión sea otro taller. No se agrega `MutationCache`.
 
 *Alternativa:* terminar la sesión desde `MutationCache`, como anotó el cambio anterior. `ProtectedPage` llevaría al login y se perderían hasta 16 campos escritos, justo lo que este cambio debe evitar. Las consultas siguen igual: su 401 lleva al login.
 
@@ -203,16 +206,93 @@ Se navega con `replace` y `state={{ from, notice }}`. Con `replace`, «Atrás» 
 - **El doble envío se prueba también con dos eventos en el mismo instante**, el caso que `isPending` no cubre.
 - **La creación sin confirmar se prueba con sus tres causas**: un fallo de red, un 502 sin cuerpo y un 201 a medias. El 500 con el formato de la API comprueba el caso contrario.
 
-### 14. Reparto en dos grupos
+### 14. Reparto en cuatro grupos
 
-El grupo 1 navega a `/pedidos/:id` antes de que exista la ficha. Deja ahí una `OrderPage` provisional, solo con el título «Pedido», para comprobar la dirección, el foco y el aviso. El grupo 2 la completa.
+El grupo 1 navega a `/pedidos/:id` antes de que exista la ficha. Deja ahí una `OrderPage` provisional, solo con el título «Pedido», para comprobar la dirección, el foco y el aviso. El grupo 2 la completa. El grupo 3 corrige lo que encontró la revisión de accesibilidad de los dos primeros, y el 4, cuatro hallazgos de la revisión final.
+
+### 15. Título de la pestaña
+
+`PageLayout` escribe `<title>` con el nombre que ya recibe para el título visible. React lo lleva a `<head>` y lo pone antes que el de `index.html`, que solo se ve durante la primera carga. No hace falta un `useEffect` ni una dependencia.
+
+- **La página va primero**, «Pedidos | Sincro Taller»: con varias pestañas abiertas, el navegador corta el final.
+- **La ficha usa un texto fijo**, «Ficha del pedido», con la propiedad `tabTitle`. Su título visible lleva el nombre del cliente, y el de la pestaña sigue en el historial del navegador después de cerrar sesión.
+- **`OrderFallback` recibe el nombre de la página** y lo usa mientras carga. Al seguir un enlace, el foco pasa al documento y un lector de pantalla lee ese nombre: sin él, diría solo «Sincro Taller».
+- **Si falla la comprobación de la sesión**, el título visible era «Sincro Taller». Ahora dice qué pasó: «No pudimos comprobar tu sesión».
+
+*Alternativa:* «Sincro Taller | Pedidos». Se reconoce mejor entre pestañas de otros sitios, pero las de la aplicación empezarían todas igual.
+
+### 16. Mensajes que dicen cómo corregir
+
+En `packages/schemas` cambian los textos y ninguna regla: se aceptan y se rechazan los mismos datos.
+
+| Dato | Ejemplo | Mensaje |
+| --- | --- | --- |
+| Teléfono | `(01) 234-5678`, `900.000.004` | «Ingresa un teléfono de 6 a 15 dígitos, separados solo por un espacio o un guion» |
+| Total | `12,000.00` | «Ingresa el total sin comas y con máximo 2 decimales, como 1200.50» |
+| Adelanto | `1,200` | «Ingresa el adelanto sin comas y con máximo 2 decimales, como 100.50» |
+| Medida que no es un número | `68,5` | «Ingresa la medida en números y sin comas, como 68.5» |
+| Año fuera de 2000 a 2099 | `26`, `20266` | «El año debe estar entre 2000 y 2099» |
+| Fecha incompleta o inexistente | `31/02/2026` | «Ingresa una fecha que exista, con día, mes y año» |
+| Correo | `taller@` | «Ingresa un correo válido, como nombre@ejemplo.com» |
+
+- **Una medida y una fecha pueden fallar de dos formas**, y cada una tiene ahora su mensaje. Con uno solo, `68,5` recibía «entre 1 y 300 cm», que no explica el problema.
+- **El campo de fecha acepta años de hasta 6 cifras.** `20266-12-25` no es una fecha para `z.iso.date`, que respondería que no existe: el año se comprueba antes.
+- **«Revisa las medidas» no cambia**: solo lo puede recibir quien llama a la API, con una medida que no está en la lista.
+
+*Alternativa:* aceptar las comas. Habría que adivinar si `1,200` son mil doscientos soles o uno con veinte, y un error de ese tamaño en un cobro es peor que un mensaje.
+
+### 17. Un anuncio por mensaje
+
+Se midió en Chrome lo que entrega a los lectores de pantalla de Windows:
+
+| Situación | Antes | Ahora |
+| --- | --- | --- |
+| Formulario vacío, enviado con el botón | 7 avisos: el foco lee el error del cliente, y las seis regiones, el suyo | 1, al llegar el foco |
+| Enter en un campo, con un error nuevo | 1 | 1 |
+| Enter en un campo, con el mismo error | Ninguno | 1 |
+| Ficha que espera el pedido | Ninguno | 1, «Cargando el pedido…» |
+
+- **`FormField` decide dónde escribir el error en el momento en que aparece.** Si el campo ya tenía el foco, dentro de su región `aria-live`. Si no, fuera de ella: se lee al llegar el foco. Al salir del campo, su error sale también de la región: con Enter en el total y el cliente vacío, solo se lee el del cliente.
+- **Los formularios quitan los errores anteriores antes de escribir los nuevos**: un texto que no cambia no se anuncia.
+- **`Loading` espera 200 ms antes de escribir su texto.** Al abrir una página, la región llega junto con la carga, y Chrome no anuncia una región que aparece ya con su texto. La espera evita además que la carga parpadee con una respuesta rápida. Al filtrar el listado no hace falta (`immediate`): su región ya estaba en la página, y vacía haría saltar la lista.
+- **Una línea a la izquierda del mensaje** lo distingue de otros textos sin el color, también en el modo de contraste alto.
+- **El subrayado del título con foco** pasa del amarillo de la cinta, con un contraste de 1.45:1, al azul del paño, con 8.6:1.
+
+*Alternativas:*
+
+- Cambiar `aria-live` entre `off` y `polite` según el foco. Llega un instante después que el error, y un lector de pantalla podría ver los dos cambios juntos y repetirlo.
+- Una espera más corta para la carga. Al abrir ocho fichas desde el listado, Chrome anunció 2 con `useDeferredValue`, 6 con un temporizador de 0 ms y las 8 con uno de 200 ms.
+
+### 18. Otro taller en otra pestaña
+
+La cookie es de todo el navegador y la web consulta la sesión una sola vez. Si en otra pestaña entra otro taller, la primera sigue a nombre del anterior, y un pedido nuevo se guardaría en la cuenta equivocada. El propio formulario invita a iniciar sesión en otra pestaña (decisión 8).
+
+`checkWorkshop` pregunta otra vez de quién es la sesión, sin tocar lo que se ve mientras espera:
+
+| Respuesta | Al volver a la pestaña | Al guardar |
+| --- | --- | --- |
+| El mismo taller | Nada cambia | Se guarda |
+| Sin sesión | Nada cambia | Se envía, y el 401 muestra el aviso de la decisión 8 |
+| Otro taller | Aviso en lugar de la página | El mismo aviso, y no se envía |
+| Falló | Nada cambia | Se muestra el motivo, y no se envía |
+
+- **El aviso lo pone `ProtectedPage`**, que recuerda el taller con el que se abrió. Reemplaza la página completa, así que los datos del anterior dejan de verse, y el foco pasa a su título.
+- **Se vacía la memoria antes de mostrarlo.** El enlace a los pedidos recarga la página (`reloadDocument`): la pestaña empieza de cero con el taller nuevo.
+- **También se comprueba al guardar**, y no solo al volver: con dos ventanas a la vista, ninguna pestaña se oculta y el navegador no avisa.
+- **Un fallo de esta comprobación no es una creación sin confirmar** (decisión 7): el pedido no llegó a salir.
+- **El cambio de estado y eliminar deben usarla también** cuando existan.
+
+*Alternativas:* consultar la sesión con `refetchOnWindowFocus`. Una sesión vencida llevaría al login y se perdería lo escrito. Que la API reciba con cada pedido el taller que lo escribió y lo compare cerraría también el instante entre la comprobación y el envío, pero cambia el contrato.
 
 ## Risks / Trade-offs
 
 - [Guardar otra vez sin buscar el pedido lo duplica, si la primera petición sí llegó] → El aviso lo advierte. El duplicado se ve en el listado, pero la web no permite eliminarlo hasta el cambio que agregue esa función.
-- [Sin conexión desde antes de enviar, el aviso también pide buscar un pedido que nunca salió] → `fetch` falla igual en los dos casos. Es preferible una búsqueda de más que un pedido repetido.
+- [Otro taller puede entrar entre la comprobación y el envío] → Son milisegundos, y entrar toma varios segundos en otra pestaña. Cerrarlo del todo requiere cambiar la API (decisión 18).
+- [Con dos ventanas a la vista, la primera muestra los datos del taller anterior hasta que se guarda o se cambia de pestaña] → Quien mira las dos ya tenía esos datos delante.
+- [Cada guardado hace una petición más] → Es una consulta corta, y evita guardar en la cuenta equivocada.
 - [Dos personas editan el mismo pedido: gana la última] → Consultar al abrir reduce el margen, pero no lo elimina.
-- [Una coma decimal, `68,5`, da «Ingresa una medida entre 1 y 300 cm», que no explica el problema] → El mensaje es del esquema compartido y cambiarlo afecta a la API. En Perú el decimal es el punto. Se revisa si confunde al probar.
+- [Con varias fichas abiertas, sus pestañas se llaman igual] → Hay que mirar la página para saber de quién es cada una. Se prefiere a dejar nombres de clientes en el historial.
+- [Los anuncios se midieron en Chrome y no con un lector de pantalla] → La medición muestra lo que Chrome entrega en un equipo, no lo que cada lector dice. Queda por probar a mano con uno, como NVDA.
 - [Abrir la edición desde la ficha muestra la carga un instante, aunque el pedido esté en memoria] → Es el costo de no editar datos viejos.
 - [Después de editar, el primer «Atrás» muestra la misma ficha] → El historial tiene la ficha de antes y la que reemplazó al formulario. «Volver» lleva directo al listado.
 - [Los filtros se pierden si la ficha se abre en otra pestaña o si la sesión vence en ella] → «Volver» lleva entonces a `/pedidos` sin filtros.

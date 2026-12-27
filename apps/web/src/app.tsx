@@ -1,6 +1,7 @@
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { createBrowserRouter, Navigate } from "react-router";
 import { RouterProvider } from "react-router/dom";
+import { EditOrderPage } from "./ui/pages/edit-order-page";
 import { ErrorPage } from "./ui/pages/error-page";
 import { HealthPage } from "./ui/pages/health-page";
 import { LoginPage } from "./ui/pages/login-page";
@@ -26,6 +27,7 @@ export function createAppRouter(): AppRouter {
             { path: "/pedidos", element: <OrdersPage /> },
             { path: "/pedidos/nuevo", element: <NewOrderPage /> },
             { path: "/pedidos/:id", element: <OrderPage /> },
+            { path: "/pedidos/:id/editar", element: <EditOrderPage /> },
           ],
         },
       ],
