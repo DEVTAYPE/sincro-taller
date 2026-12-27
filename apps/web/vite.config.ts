@@ -8,8 +8,9 @@ export default defineConfig({
     port: 5173,
     // Si el puerto está ocupado, falla con un aviso en vez de cambiar de puerto.
     strictPort: true,
-    // El navegador ve un solo origen: no hace falta CORS.
-    proxy: { "/api": "http://localhost:3000" },
+    // El navegador ve un solo origen: no hace falta CORS. "vite preview" usa este mismo proxy, y las
+    // pruebas de e2e/ lo dirigen con API_URL a su propia API.
+    proxy: { "/api": process.env.API_URL ?? "http://localhost:3000" },
   },
   test: {
     environment: "jsdom",

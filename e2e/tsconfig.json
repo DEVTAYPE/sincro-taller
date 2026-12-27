@@ -1,0 +1,15 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2023",
+    // DOM: el código que se ejecuta dentro de la página, como leer el portapapeles, usa sus tipos.
+    "lib": ["ES2023", "DOM"],
+    "module": "ESNext",
+    // Playwright transforma los .ts por su cuenta; tsc solo revisa los tipos.
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "types": ["node"],
+    "verbatimModuleSyntax": true
+  },
+  "include": ["playwright.config.ts", "support", "tests"]
+}

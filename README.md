@@ -25,7 +25,33 @@ La web queda en <http://localhost:5173>. Los talleres de ejemplo y sus contrase�
 | Comando | Qué hace |
 | --- | --- |
 | `npm test` | Todas las pruebas. Las de la API necesitan la base de datos encendida |
+| `npm run test:e2e` | Las pruebas en un navegador real, explicadas abajo |
 | `npm run typecheck` y `npm run lint` | Revisan los tipos y el estilo del código |
+
+## Pruebas en el navegador
+
+Recorren la aplicación completa en Chromium: la web, la API y PostgreSQL, sin respuestas simuladas. El navegador se instala una sola vez y ocupa cerca de 1 GB:
+
+```powershell
+npx playwright install chromium
+```
+
+Después, con la base de datos encendida:
+
+```powershell
+npm run test:e2e
+```
+
+El comando levanta su propia API y su propia web en los puertos 3100 y 5273, y las cierra al terminar. Se puede usar con `npm run dev` abierto.
+
+Tampoco toca tus datos: en el servidor de `DATABASE_URL` crea otra base, con el mismo nombre terminado en `_e2e` (`sincro_taller_e2e`). La borra y la vuelve a crear en cada ejecución.
+
+Si una prueba falla, guarda un trace: un registro para revisar paso a paso qué ocurrió. La consola muestra el comando que lo abre, con una ruta que parte de `e2e/`. Desde la raíz:
+
+```powershell
+Set-Location e2e
+npx playwright show-trace test-results\<carpeta de la prueba>\trace.zip
+```
 
 ## Modo prueba: simular un fallo del servidor
 

@@ -1,7 +1,7 @@
-import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { TestProject } from "vitest/node";
+import { migrateDatabase } from "./migrate-database.ts";
 
 declare module "vitest" {
   export interface ProvidedContext {
@@ -31,26 +31,6 @@ function readTestDatabaseUrl({ DATABASE_URL, DATABASE_URL_TEST }: NodeJS.Process
   return DATABASE_URL_TEST;
 }
 
-// Usa el mismo comando que la base de desarrollo. Prisma crea la base si no existe.
-function migrate(url: string, directory: string): void {
-  const { status, stdout, stderr } = spawnSync("npm run db:migrate", {
-    cwd: directory,
-    // prisma.config.ts respeta las variables ya definidas: esta gana a la del .env.
-    env: { ...process.env, DATABASE_URL: url },
-    encoding: "utf8",
-    // En Windows, npm es un .cmd y solo se ejecuta a través de la consola.
-    shell: true,
-  });
-  if (status === 0) return;
-
-  const output = `${stdout}${stderr}`;
-  // P1001: Prisma no pudo llegar al servidor.
-  if (output.includes("P1001")) {
-    throw new Error("PostgreSQL no responde y las pruebas lo necesitan. Levántalo con: docker compose up -d db");
-  }
-  throw new Error(`No se pudieron aplicar las migraciones en la base de pruebas.\n${output}`);
-}
-
 // Vitest la ejecuta una vez, antes de todos los archivos. Si falla, no corre ninguna prueba.
 export default function prepareDatabase(project: TestProject): void {
   const directory = project.config.root;
@@ -58,6 +38,6 @@ export default function prepareDatabase(project: TestProject): void {
   if (existsSync(envFile)) process.loadEnvFile(envFile);
 
   const url = readTestDatabaseUrl(process.env);
-  migrate(url, directory);
+  migrateDatabase(url, directory);
   project.provide("testDatabaseUrl", url);
 }

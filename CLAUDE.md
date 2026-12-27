@@ -11,7 +11,7 @@ técnico: núcleo completo en una función pequeña antes que muchas pantallas.
 
 ## Stack
 
-- Monorepo con npm workspaces: `apps/web`, `apps/api`, `packages/schemas`
+- Monorepo con npm workspaces: `apps/web`, `apps/api`, `packages/schemas`, `e2e`
 - Web: React, Vite, React Router, TanStack Query
 - API: Express, Prisma, PostgreSQL
 - Validación: Zod, solo en `packages/schemas`

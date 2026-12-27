@@ -7,7 +7,8 @@
   },
   "workspaces": [
     "packages/*",
-    "apps/*"
+    "apps/*",
+    "e2e"
   ],
   "scripts": {
     "dev": "npm run build:schemas && concurrently --kill-others --names schemas,api,web \"npm run dev -w @sincro/schemas\" \"npm run dev -w @sincro/api\" \"npm run dev -w @sincro/web\"",
@@ -16,6 +17,7 @@
     "typecheck": "npm run build:schemas && npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
     "test": "npm run build:schemas && npm run test --workspaces --if-present",
+    "test:e2e": "npm run build:schemas && npm run test:e2e --workspace @sincro/e2e",
     "db:migrate": "npm run db:migrate --workspace @sincro/api",
     "db:seed": "npm run db:seed --workspace @sincro/api"
   },
