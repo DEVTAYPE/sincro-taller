@@ -4,7 +4,7 @@ import { STATUS_LABELS } from "../../domain/order-status";
 
 interface OrderListProps {
   orders: OrderResponse[];
-  // Los pedidos son de los filtros anteriores, y los nuevos aún no llegan.
+  // Los pedidos son de una consulta anterior, y la respuesta nueva aún no llega.
   isUpdating: boolean;
 }
 

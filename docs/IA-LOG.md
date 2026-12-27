@@ -16,3 +16,11 @@ Originan el cambio de OpenSpec `refactorizacion-mejora-estandar`.
 | Al planear el cambio, la IA dejó como pregunta el contrato HTTP y la base de datos, y los diagramas con los nombres anteriores | También en inglés: el modelo de datos y su diagrama, tablas, estados, encabezados como `X-Simular-Fallo`, respuestas y scripts de npm. El plan lo extendió a los otros dos diagramas, que citan los mismos nombres | `CLAUDE.md`, «Idioma y nombres» |
 | Para pasar la base a inglés, la IA propuso una migración que renombrara tablas y columnas sin perder datos | Borrar el volumen y empezar de cero: todos los datos son de prueba. Así una sola migración describe el modelo | `apps/api/prisma/migrations/`, con `init` como única migración |
 | La IA recomendó que ESLint prohibiera también en la web los imports en sentido contrario entre `domain`, `application` e `infrastructure`, como en la API | En el frontend hay que ser un poco permisivo: solo se protege `ui` | `CLAUDE.md`, «Capas de la web» |
+
+## 2026-12-26 — Búsqueda
+
+Origina el grupo 4 del cambio de OpenSpec `web-listado-pedidos`.
+
+| Qué había hecho la IA | Corrección | Dónde queda |
+| --- | --- | --- |
+| Una petición por cada letra de la búsqueda. Las reemplazadas se cancelaban, pero igual salían: escribir «jorge» rápido hacía 5. El plan dejaba la espera para «si la API lo notara» | Al escribir rápido no se debe pedir por cada letra: hace falta un debounce | `listado-de-pedidos`, «Búsqueda por cliente», y `useSearchOrders`, que espera 300 ms |

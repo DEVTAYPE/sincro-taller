@@ -1,15 +1,15 @@
 import { screen, waitFor } from "@testing-library/react";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 import { describe, expect, test, vi } from "vitest";
 import { goOffline } from "../../testing/go-offline";
 import { logIn } from "../../testing/log-in";
 import { currentUrl, renderApp } from "../../testing/render-app";
+import { returnToTab } from "../../testing/return-to-tab";
 import { errorResponse, PASSWORD, rosa, server } from "../../testing/server";
 
 const email = () => screen.getByLabelText<HTMLInputElement>("Correo");
 const password = () => screen.getByLabelText<HTMLInputElement>("Contraseña");
-// «Ingresar», o «Ingresando…» durante el envío.
-const submit = () => screen.getByRole("button", { name: /^Ingres/ });
+const submit = () => screen.getByRole("button", { name: "Ingresar" });
 
 // El mensaje que un lector de pantalla lee junto al campo.
 function errorOf(field: HTMLElement): string | null {
@@ -94,6 +94,21 @@ describe("errores junto a cada campo", () => {
     expect(document.activeElement).toBe(password());
   });
 
+  // El foco ya está en el campo y no se mueve: sin una región que ya exista, un lector de pantalla
+  // puede no leer el mensaje.
+  test("al enviar con Enter desde la contraseña vacía, su mensaje se anuncia", async () => {
+    const { user } = await openLogin();
+    await user.type(email(), rosa.email);
+    await user.tab();
+    const region = password().parentElement?.querySelector("[aria-live=polite]");
+    expect(region?.textContent).toBe("");
+    await user.keyboard("{Enter}");
+
+    expect(document.activeElement).toBe(password());
+    expect(errorOf(password())).toBe("Ingresa tu contraseña");
+    expect(region?.textContent).toBe("Ingresa tu contraseña");
+  });
+
   test("al corregir y enviar, los mensajes desaparecen y la petición se envía", async () => {
     const login = mockLogin(() => errorResponse(401, "Correo o contraseña incorrectos"));
     const { user } = await openLogin();
@@ -159,6 +174,17 @@ describe("aviso general", () => {
     expect(submit().getAttribute("aria-disabled")).toBe("false");
   });
 
+  test("si no se pudo comprobar la sesión, volver a la pestaña no borra lo escrito", async () => {
+    server.use(http.get("/api/auth/me", () => HttpResponse.error()));
+    const { user } = await openLogin();
+    await user.type(email(), rosa.email);
+    server.use(http.get("/api/auth/me", () => delay("infinite")));
+    await returnToTab();
+
+    expect(email().value).toBe(rosa.email);
+    expect(document.activeElement).toBe(email());
+  });
+
   test("un segundo envío mientras el primero sigue en curso no llega a la API", async () => {
     let respond = (): void => undefined;
     const pending = new Promise<void>((resolve) => {
@@ -172,6 +198,7 @@ describe("aviso general", () => {
     await logIn(user);
     await waitFor(() => expect(login).toHaveBeenCalledTimes(1));
 
+    expect(screen.getByRole("status").textContent).toBe("Ingresando…");
     expect(submit().getAttribute("aria-disabled")).toBe("true");
     expect(document.activeElement).toBe(submit());
     await user.click(submit());

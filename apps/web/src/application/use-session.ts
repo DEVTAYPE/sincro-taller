@@ -7,7 +7,7 @@ export const SESSION_KEY = ["session"];
 export function useSession() {
   return useQuery({
     queryKey: SESSION_KEY,
-    queryFn: fetchSession,
+    queryFn: ({ signal }) => fetchSession(signal),
     // No hace falta volver a preguntar: la API comprueba la sesión en cada petición de datos,
     // y un 401 la termina desde query-client.ts.
     staleTime: Infinity,

@@ -12,7 +12,7 @@ La API ya permite iniciar sesión y consultar pedidos, pero la web solo muestra 
 - **`/pedidos?status=&q=&page=`**: la URL es la única fuente de los filtros. Estado y página crean historial; la búsqueda no. Cambiar el estado o la búsqueda vuelve a la página 1, y «Atrás» restaura resultados, filtro y campo de búsqueda.
 - **Listado** con cliente, prenda, estado, fecha de entrega y saldo en soles.
 - **Componentes comunes** de carga, error con «Reintentar» y vacío. Se distinguen «aún no hay pedidos», «ningún resultado con estos filtros» y una página fuera de rango.
-- **Búsqueda sin respuestas viejas**: una petición reemplazada se cancela y su respuesta nunca llega a la pantalla.
+- **Búsqueda sin respuestas viejas**: una petición reemplazada se cancela y su respuesta nunca llega a la pantalla. Al escribir seguido se hace una sola petición, con el texto final.
 - **Estilos propios** con variables de CSS, para celular y teclado.
 - **Pruebas de la web**: `npm test` desde la raíz las incluye.
 - **BREAKING**: la comprobación de salud pasa de `/` a `/salud`. La raíz lleva ahora a `/pedidos`.

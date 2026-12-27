@@ -65,7 +65,7 @@ apps/web/src/
   ui/pages/           login-page.tsx    protected-page.tsx  orders-page.tsx
                       error-page.tsx    health-page.tsx
   testing/            setup.ts          server.ts        render-app.tsx    build-order.ts
-                      log-in.ts         go-offline.ts
+                      log-in.ts         go-offline.ts    return-to-tab.ts
 ```
 
 `app.tsx` se separa de `main.tsx` para que las pruebas monten las mismas rutas que el navegador.
@@ -106,6 +106,7 @@ Así la interfaz muestra `error.message` sin conocer HTTP ni arriesgarse a un «
 - **`staleTime: Infinity`** en la sesión: no hace falta volver a preguntar, porque la API la comprueba en cada petición de datos.
 - **Sin reintentos automáticos** en todo el cliente: los predeterminados dejan unos 7 segundos de carga antes del error. El usuario tiene «Reintentar». `use-health.ts` deja de declararlo por su cuenta.
 - **`networkMode: "always"`** en consultas y cambios. Por defecto, sin red TanStack Query pausa las peticiones: la carga no terminaría nunca y un cierre de sesión se enviaría al volver la conexión, sin aviso. Se vio al probar el grupo 1 en un navegador real.
+- **`refetchOnWindowFocus` no repite una consulta fallida.** Al volver a la pestaña pasaría a carga: se borraría el login a medio escribir y «Reintentar» desaparecería con el foco dentro. Lo encontró `revisor-a11y`. El costo es que `/salud`, sin «Reintentar», ya no se recupera sola: hay que recargarla.
 
 La protección real es la de la API. `ProtectedPage` solo evita mostrar una pantalla sin datos.
 
@@ -142,9 +143,13 @@ Campos no controlados, leídos con `FormData` y validados con `loginSchema.safeP
 
 ### 10. Listado con TanStack Query
 
-`useSearchOrders(query)` usa la clave `["orders", query]` y pasa el `signal` a `fetch`. La clave impide mostrar una respuesta vieja; el `signal` ahorra el trabajo. Por eso cada uno tiene su prueba.
+`useSearchOrders(query)` usa la clave `["orders", query]` y pasa el `signal` a `fetch`. La clave impide mostrar una respuesta vieja; el `signal` ahorra el trabajo. La prueba de desorden comprueba el resultado con las dos defensas juntas, y la de cancelación, solo el `signal`.
 
-**`placeholderData: keepPreviousData`** mantiene la lista anterior, atenuada y con `aria-busy`, mientras llega la nueva. Sin él, cada letra vaciaría la pantalla y la paginación desaparecería con el foco dentro.
+**La petición espera 300 ms cuando cambia el texto**, dentro de `queryFn`. La letra siguiente cancela la consulta con su `signal`, y una consulta cancelada durante la espera no llega a pedir nada. El campo, la URL y el aviso de carga no esperan. Tampoco la primera carga, el estado ni la página: `previousText` guarda el texto de la consulta anterior, y solo se espera si cambió. Se anota antes de esperar: si se guardara el último texto pedido, volver a él al corregir una letra lo pediría de nuevo, y elegir un estado durante la pausa volvería a esperar. La cancelación sigue haciendo falta para quien escribe con pausas.
+
+*Alternativa:* retrasar el valor con un hook `useDebouncedValue`. Necesita un `useEffect` y una segunda copia de `q`; al elegir un estado durante la espera se pediría el texto anterior, y habría que marcar aparte la lista como en actualización.
+
+**`placeholderData: keepPreviousData`** mantiene la lista anterior, atenuada y con `aria-busy`, mientras llega la nueva. Sin él, cada letra vaciaría la pantalla. La paginación se oculta durante la espera: su número de páginas es el de los filtros anteriores y podría ofrecer una que no existe. No se pierde el foco, porque al paginar ya pasó al título de los resultados.
 
 `getOrderListView`, en `domain/`, decide qué se muestra:
 
@@ -171,6 +176,7 @@ La segunda fila evita un aviso falso: al quitar unos filtros sin resultados, la 
 - **`PageTitle`** recibe el foco al montarse, con una función `ref`. Cambiar filtros no vuelve a montar la página, así que el foco sigue donde estaba.
 - **El título de los resultados** (`tabIndex={-1}`) recibe el foco al activar «Anterior», «Siguiente», «Reintentar», «Quitar filtros» o «Volver a la primera página». Son los controles que pueden desaparecer al usarlos.
 - **La región `role="status"` existe siempre** y lo que cambia es su contenido: carga, vacío o «15 pedidos, página 1 de 2». Una región que aparece ya con texto no siempre se anuncia. `ErrorState` usa `role="alert"`.
+- **El error de un campo va en una región `aria-live` que existe siempre.** Al enviar con Enter desde el campo inválido, el foco no se mueve y el mensaje podría no leerse. Por lo mismo, «Ingresando…» está en su propia región y no en el botón.
 
 ### 13. Estilos
 
@@ -187,8 +193,9 @@ La segunda fila evita un aviso falso: al quitar unos filtros sin resultados, la 
 ## Risks / Trade-offs
 
 - [Sin filtro, los entregados más antiguos salen primero, porque la API ordena por fecha ascendente] → `api-pedidos` dejó esta decisión para la pantalla. Se mantiene: un filtro predeterminado haría que `/pedidos` no dijera lo que muestra. «Pendiente» queda a un clic.
-- [Una petición por letra] → La anterior se cancela y son 10 pedidos por página. Se agregaría una espera solo si la API lo notara.
+- [Los resultados de una búsqueda tardan 300 ms más] → Es el costo de no pedir por cada letra. La lista se marca como en actualización desde la primera.
 - [Mientras llega la respuesta se ve la lista anterior] → Atenuada y con `aria-busy`.
+- [Si el foco está en la paginación y se pulsa «Atrás», o la API se cae mientras el taller mira otra pestaña, el enlace desaparece y el foco se pierde] → Se acepta: nadie activó ese control, y mover el foco sin una acción desorienta. El error se anuncia con `role="alert"`.
 - [React Router 8 y MSW 3 son versiones recientes] → El prototipo cubrió rutas, historial, cancelación, tipos y build.
 - [Node anterior a 22.22.2 queda sin soporte] → `engines` lo declara y npm avisa al instalar.
 - [Un 401 en una mutación no pasa por `QueryCache`] → Hoy solo hay login y cierre de sesión, que lo tratan aparte. El cambio que agregue crear o editar deberá cubrirlo en `MutationCache`.

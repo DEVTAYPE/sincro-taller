@@ -9,7 +9,14 @@ export function createQueryClient(): QueryClient {
       // mostrar el error, que ya ofrece «Reintentar».
       // "always": sin red, TanStack Query pausa las peticiones y el usuario no vería ningún
       // aviso. Un cambio en pausa se enviaría además al volver la red, cuando ya no lo espera.
-      queries: { retry: false, networkMode: "always" },
+      queries: {
+        retry: false,
+        networkMode: "always",
+        // Al volver a la pestaña se actualizan los datos, pero no se repite una consulta fallida:
+        // pasaría a carga, y desaparecerían «Reintentar» con el foco dentro o el login a medio
+        // escribir.
+        refetchOnWindowFocus: (query) => query.state.status !== "error",
+      },
       mutations: { networkMode: "always" },
     },
     queryCache: new QueryCache({

@@ -4,7 +4,9 @@ export function HealthStatus() {
   const { isPending, isError } = useHealth();
 
   if (isError) {
-    return <p role="alert">No pudimos conectar con el servicio. Inténtalo de nuevo más tarde.</p>;
+    // La clave crea un elemento nuevo. Sin ella, React reutiliza el de carga y solo le cambia el rol,
+    // que no siempre se anuncia.
+    return <p key="error" role="alert">No pudimos conectar con el servicio. Inténtalo de nuevo más tarde.</p>;
   }
 
   // Un solo elemento para carga y éxito: los lectores de pantalla anuncian

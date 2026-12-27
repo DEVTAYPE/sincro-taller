@@ -31,8 +31,12 @@ describe("/salud", () => {
   ])("reemplaza la carga por un error si %s", async (_case, respond) => {
     server.use(http.get("/api/health", respond));
     renderApp("/salud");
+    const loading = await screen.findByRole("status");
 
-    expect((await screen.findByRole("alert")).textContent).toBe(FAILURE);
+    const error = await screen.findByRole("alert");
+    expect(error.textContent).toBe(FAILURE);
+    // Un elemento nuevo: cambiar el rol de uno que ya existe no siempre se anuncia.
+    expect(error).not.toBe(loading);
     expect(screen.queryByRole("status")).toBeNull();
   });
 });

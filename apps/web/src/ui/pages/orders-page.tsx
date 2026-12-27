@@ -10,6 +10,7 @@ import { Loading } from "../molecules/loading";
 import { Pagination } from "../molecules/pagination";
 import { StatusFilter } from "../molecules/status-filter";
 import { OrderList } from "../organisms/order-list";
+import { OrderSearch } from "../organisms/order-search";
 import { PageLayout } from "../templates/page-layout";
 
 function summarize({ total, page, totalPages }: OrderListResponse): string {
@@ -60,9 +61,11 @@ export function OrdersPage() {
 
   // Al reintentar una lista que ya se había visto, TanStack Query conserva el error hasta la
   // respuesta: sin esto, pulsar «Reintentar» no cambiaría nada en la pantalla.
-  const error = orders.isFetching ? null : orders.error;
-  const isUpdating = orders.isPlaceholderData;
-  const view = getOrderListView({ query, error, data: orders.data, isPlaceholderData: isUpdating });
+  const isRetrying = orders.isError && orders.isFetching;
+  const error = isRetrying ? null : orders.error;
+  // Al reintentar, la lista guardada vuelve a verse, pero no es la respuesta que se espera.
+  const isUpdating = orders.isPlaceholderData || isRetrying;
+  const view = getOrderListView({ query, error, data: orders.data, isPlaceholderData: orders.isPlaceholderData });
 
   // Para los controles que pueden desaparecer al usarlos: sin esto, el foco se perdería.
   function focusResults(): void {
@@ -81,6 +84,7 @@ export function OrdersPage() {
 
   return (
     <PageLayout title="Pedidos">
+      <OrderSearch query={query} />
       <StatusFilter query={query} />
       <section className="results">
         <h2 ref={resultsTitle} tabIndex={-1} className="results__title">
@@ -100,7 +104,9 @@ export function OrdersPage() {
         {view.kind === "list" && (
           <>
             <OrderList orders={view.result.orders} isUpdating={isUpdating} />
-            <Pagination query={query} totalPages={view.result.totalPages} onNavigate={handleNavigate} />
+            {/* Hasta que llega la respuesta, el número de páginas es el de los filtros anteriores: se
+                podría ofrecer una que no existe. */}
+            {!isUpdating && <Pagination query={query} totalPages={view.result.totalPages} onNavigate={handleNavigate} />}
           </>
         )}
       </section>

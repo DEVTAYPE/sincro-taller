@@ -1,9 +1,10 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, test } from "vitest";
 import { buildOrder, buildOrders } from "../../testing/build-order";
 import { logIn } from "../../testing/log-in";
 import { currentUrl, renderApp } from "../../testing/render-app";
+import { returnToTab } from "../../testing/return-to-tab";
 import { errorResponse, manuel, rosa, server, setOrders, setSession } from "../../testing/server";
 
 const LOADING = "Cargando pedidos…";
@@ -14,6 +15,7 @@ const UNEXPECTED = "Ocurrió un error inesperado. Inténtalo de nuevo";
 const list = () => screen.getByRole("list", { name: "Pedidos" });
 const link = (name: string) => screen.getByRole("link", { name });
 const retryButton = () => screen.findByRole("button", { name: "Reintentar" });
+const findSearch = () => screen.findByRole<HTMLInputElement>("searchbox", { name: "Buscar por cliente" });
 const resultsTitle = () => screen.getByRole("heading", { level: 2, name: "Resultados" });
 
 // Lo que muestra un pedido junto a cada nombre de dato.
@@ -40,15 +42,37 @@ function goBack(): void {
   act(() => window.history.back());
 }
 
-// Retiene las respuestas del listado hasta que se llama a la función que devuelve.
-function holdOrders(): () => void {
+const searchOf = (request: Request) => new URL(request.url).searchParams.get("q");
+
+// Retiene las respuestas del listado, o solo las de una búsqueda, hasta que se llama a la función
+// que devuelve.
+function holdOrders(q?: string): () => void {
   let release = (): void => undefined;
   const pending = new Promise<void>((resolve) => {
     release = resolve;
   });
   // Al no devolver nada, MSW sigue con la respuesta habitual.
-  server.use(http.get("/api/orders", () => pending));
+  server.use(http.get("/api/orders", ({ request }) => (q === undefined || searchOf(request) === q ? pending : undefined)));
   return release;
+}
+
+// Anota las peticiones que recibe la API, sin cambiar su respuesta.
+function recordOrders(): Request[] {
+  const requests: Request[] = [];
+  server.use(
+    http.get("/api/orders", ({ request }) => {
+      requests.push(request);
+    }),
+  );
+  return requests;
+}
+
+function findRequest(requests: Request[], q: string): Promise<Request> {
+  return waitFor(() => {
+    const request = requests.find((item) => searchOf(item) === q);
+    if (!request) throw new Error(`La API no recibió la búsqueda «${q}»`);
+    return request;
+  });
 }
 
 function failOrders(): void {
@@ -88,6 +112,7 @@ describe("filtros en la URL", () => {
     await findStatus("12 pedidos, página 2 de 2");
     expect(customers()).toEqual(["Salud Paredes", "Rosalía Vega"]);
     expect(activeFilters()).toEqual(["Listo"]);
+    expect((await findSearch()).value).toBe("sal");
     expect(currentUrl()).toBe("/pedidos?status=READY&q=sal&page=2");
   });
 
@@ -98,6 +123,7 @@ describe("filtros en la URL", () => {
     await findStatus("15 pedidos, página 1 de 2");
     expect(customers()).toHaveLength(10);
     expect(activeFilters()).toEqual(["Todos"]);
+    expect((await findSearch()).value).toBe("");
   });
 
   test("un parámetro inválido no afecta a los demás", async () => {
@@ -151,11 +177,28 @@ describe("carga y error", () => {
     await user.click(link("Todos"));
     const retry = await retryButton();
 
+    server.resetHandlers();
     const release = holdOrders();
     await user.click(retry);
     await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+    // Reaparece la lista guardada, pero aún no se sabe si sigue siendo la actual.
+    expect(screen.getByRole("status").textContent).toBe(LOADING);
+    expect(list().getAttribute("aria-busy")).toBe("true");
     release();
     await findStatus("2 pedidos, página 1 de 1");
+    expect(list().getAttribute("aria-busy")).toBe("false");
+  });
+
+  test("al volver a la pestaña, el error y el foco en «Reintentar» siguen donde estaban", async () => {
+    failOrders();
+    renderApp("/pedidos");
+    const retry = await retryButton();
+    retry.focus();
+    holdOrders();
+    await returnToTab();
+
+    expect(document.activeElement).toBe(retry);
+    expect(screen.getByRole("alert").textContent).toBe(UNEXPECTED);
   });
 
   test("una respuesta que no cumple el contrato es un error sin detalles técnicos", async () => {
@@ -267,6 +310,18 @@ describe("navegación", () => {
     expect(links.map((item) => item.textContent)).toEqual(expected);
   });
 
+  test("mientras llega otra búsqueda, no ofrece las páginas de la lista anterior", async () => {
+    setOrders(rosa, [...buildOrders(12), buildOrder({ customerName: "Jorge Huamán" })]);
+    const { user } = renderApp("/pedidos");
+    await findStatus("13 pedidos, página 1 de 2");
+    expect(link("Siguiente")).toBeTruthy();
+    await user.type(await findSearch(), "jorge");
+    expect(screen.queryByRole("navigation", { name: "Páginas" })).toBeNull();
+
+    await findStatus("1 pedido, página 1 de 1");
+    expect(screen.queryByRole("navigation", { name: "Páginas" })).toBeNull();
+  });
+
   test("«Atrás» y «Adelante» restauran los resultados y el filtro marcado", async () => {
     setOrders(rosa, [buildOrder({ customerName: "Marta Quispe" }), buildOrder({ customerName: "Salud Paredes", status: "READY" })]);
     const { user } = renderApp("/pedidos");
@@ -280,6 +335,196 @@ describe("navegación", () => {
 
     act(() => window.history.forward());
     await waitFor(() => expect(customers()).toEqual(["Salud Paredes"]));
+    expect(activeFilters()).toEqual(["Listo"]);
+  });
+});
+
+describe("búsqueda", () => {
+  test("al escribir rápido, la API recibe una sola petición, con el texto completo", async () => {
+    setOrders(rosa, [buildOrder({ customerName: "Jorge Huamán" }), buildOrder({ customerName: "Marta Quispe" })]);
+    const requests = recordOrders();
+    const { user } = renderApp("/pedidos");
+    await findStatus("2 pedidos, página 1 de 1");
+    await user.type(await findSearch(), "jorge");
+    // La espera es solo de la petición: la dirección y el aviso no se retrasan.
+    expect(currentUrl()).toBe("/pedidos?q=jorge");
+    expect(screen.getByRole("status").textContent).toBe(LOADING);
+
+    await findStatus("1 pedido, página 1 de 1");
+    expect(customers()).toEqual(["Jorge Huamán"]);
+    expect(requests.map(searchOf)).toEqual([null, "jorge"]);
+  });
+
+  test("al corregir una letra sin pausas, tampoco pide los textos intermedios", async () => {
+    setOrders(rosa, [buildOrder({ customerName: "Salud Paredes" }), buildOrder({ customerName: "Salomé Rojas" })]);
+    const requests = recordOrders();
+    const { user } = renderApp("/pedidos?q=sal");
+    await findStatus("2 pedidos, página 1 de 1");
+    // Pasa otra vez por «sal», que ya se había pedido.
+    await user.type(await findSearch(), "i{Backspace}u");
+
+    await findStatus("1 pedido, página 1 de 1");
+    expect(requests.map(searchOf)).toEqual(["sal", "salu"]);
+  });
+
+  // Mucho menos que la espera de la búsqueda, y de sobra para una red que responde en memoria.
+  const waitLessThanPause = () => act(() => delay(100));
+
+  test.each([
+    ["un estado", "Listo", "status=READY&q=sal"],
+    ["una página", "Siguiente", "q=sal&page=2"],
+  ])("elegir %s no espera: solo lo hace el texto", async (_case, name, search) => {
+    setOrders(rosa, buildOrders(12, { customerName: "Salud Paredes", status: "READY" }));
+    const requests = recordOrders();
+    const { user } = renderApp("/pedidos?q=sal");
+    await findStatus("12 pedidos, página 1 de 2");
+    await user.click(link(name));
+    await waitLessThanPause();
+
+    expect(requests.map((request) => new URL(request.url).search)).toEqual(["?q=sal", `?${search}`]);
+  });
+
+  test("elegir un estado antes de que termine la pausa pide al momento, con el texto escrito", async () => {
+    setOrders(rosa, [buildOrder({ customerName: "Salud Paredes", status: "READY" }), buildOrder()]);
+    const requests = recordOrders();
+    const { user } = renderApp("/pedidos");
+    await findStatus("2 pedidos, página 1 de 1");
+    await user.type(await findSearch(), "sal");
+    await user.click(link("Listo"));
+    await waitLessThanPause();
+
+    expect(requests.map((request) => new URL(request.url).search)).toEqual(["", "?status=READY&q=sal"]);
+  });
+
+  test("una respuesta que llega tarde no reemplaza a la de la búsqueda actual", async () => {
+    setOrders(rosa, [buildOrder({ customerName: "Salud Paredes" }), buildOrder({ customerName: "Salustio Rivas" })]);
+    const release = holdOrders("salu");
+    const requests = recordOrders();
+    const { user } = renderApp("/pedidos");
+    await user.type(await findSearch(), "salu");
+    await findRequest(requests, "salu");
+    await user.keyboard("d");
+    await findStatus("1 pedido, página 1 de 1");
+    expect(customers()).toEqual(["Salud Paredes"]);
+
+    release();
+    // La red es falsa y responde en memoria: en este tiempo, la respuesta vieja ya se vería.
+    await act(() => delay(50));
+    expect(customers()).toEqual(["Salud Paredes"]);
+    expect(screen.getByRole("status").textContent).toBe("1 pedido, página 1 de 1");
+  });
+
+  test("al escribir otra letra se cancela la petición anterior, sin mostrar un error", async () => {
+    setOrders(rosa, [buildOrder({ customerName: "Salud Paredes" }), buildOrder({ customerName: "Marta Quispe" })]);
+    holdOrders("sa");
+    const requests = recordOrders();
+    const { user } = renderApp("/pedidos");
+    await user.type(await findSearch(), "sa");
+    const previous = await findRequest(requests, "sa");
+    expect(previous.signal.aborted).toBe(false);
+    await user.keyboard("l");
+
+    await findStatus("1 pedido, página 1 de 1");
+    expect(previous.signal.aborted).toBe(true);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  test("cada letra cambia la URL sin crear historial, vuelve a la página 1 y conserva el estado", async () => {
+    setOrders(rosa, [
+      ...buildOrders(11, { status: "READY" }),
+      buildOrder({ customerName: "Salud Paredes", status: "READY" }),
+      buildOrder({ customerName: "Salomé Rojas", status: "PENDING" }),
+    ]);
+    window.history.pushState(null, "", "/salud");
+    const { user } = renderApp("/pedidos?status=READY&page=2");
+    await findStatus("12 pedidos, página 2 de 2");
+    const entries = window.history.length;
+
+    await user.click(await findSearch());
+    for (const q of ["s", "sa", "sal"]) {
+      await user.keyboard(q.slice(-1));
+      expect(currentUrl()).toBe(`/pedidos?status=READY&q=${q}`);
+    }
+    await findStatus("1 pedido, página 1 de 1");
+    expect(customers()).toEqual(["Salud Paredes"]);
+    expect(window.history.length).toBe(entries);
+
+    goBack();
+    await waitFor(() => expect(currentUrl()).toBe("/salud"));
+  });
+
+  test("al borrar el texto, la búsqueda sale de la URL y vuelven los pedidos del estado elegido", async () => {
+    setOrders(rosa, [
+      buildOrder({ customerName: "Salud Paredes", status: "READY" }),
+      buildOrder({ customerName: "Marta Quispe", status: "READY" }),
+      buildOrder(),
+    ]);
+    const { user } = renderApp("/pedidos?status=READY&q=sal");
+    await findStatus("1 pedido, página 1 de 1");
+    await user.clear(await findSearch());
+
+    await findStatus("2 pedidos, página 1 de 1");
+    expect(currentUrl()).toBe("/pedidos?status=READY");
+    expect(customers()).toEqual(["Salud Paredes", "Marta Quispe"]);
+  });
+
+  test("conserva el espacio entre el nombre y el apellido", async () => {
+    setOrders(rosa, [buildOrder({ customerName: "Salud Paredes" }), buildOrder({ customerName: "Salud Quispe" })]);
+    const { user } = renderApp("/pedidos");
+    const field = await findSearch();
+    await user.type(field, "Salud ");
+    expect(field.value).toBe("Salud ");
+    await user.keyboard("Paredes");
+
+    expect(field.value).toBe("Salud Paredes");
+    await waitFor(() => expect(customers()).toEqual(["Salud Paredes"]));
+  });
+
+  test("dos letras escritas en medio de una palabra quedan juntas", async () => {
+    setOrders(rosa, [buildOrder({ customerName: "Salud Paredes" })]);
+    const { user } = renderApp("/pedidos?q=sad");
+    const field = await findSearch();
+    await user.type(field, "lu", { initialSelectionStart: 2, initialSelectionEnd: 2 });
+
+    expect(field.value).toBe("salud");
+    expect(field.selectionStart).toBe(4);
+    await waitFor(() => expect(customers()).toEqual(["Salud Paredes"]));
+  });
+
+  test("el foco sigue en el campo y se anuncia cuántos pedidos hay", async () => {
+    setOrders(rosa, [buildOrder({ customerName: "Salud Paredes" }), buildOrder({ customerName: "Salomé Rojas" }), buildOrder()]);
+    const { user } = renderApp("/pedidos");
+    await findStatus("3 pedidos, página 1 de 1");
+    const field = await findSearch();
+    await user.type(field, "sal");
+
+    await findStatus("2 pedidos, página 1 de 1");
+    expect(document.activeElement).toBe(field);
+  });
+
+  test("«Atrás» y «Adelante» restauran el texto junto con el filtro y los resultados", async () => {
+    setOrders(rosa, [
+      buildOrder({ customerName: "Salud Paredes", status: "READY" }),
+      buildOrder({ customerName: "Salomé Rojas" }),
+      buildOrder({ customerName: "Marta Quispe", status: "READY" }),
+    ]);
+    const { user } = renderApp("/pedidos");
+    const field = await findSearch();
+    await user.type(field, "sal");
+    await user.click(link("Listo"));
+    await user.type(field, "ud");
+    expect(currentUrl()).toBe("/pedidos?status=READY&q=salud");
+    await waitFor(() => expect(customers()).toEqual(["Salud Paredes"]));
+
+    goBack();
+    await waitFor(() => expect(customers()).toEqual(["Salud Paredes", "Salomé Rojas"]));
+    expect(currentUrl()).toBe("/pedidos?q=sal");
+    expect(field.value).toBe("sal");
+    expect(activeFilters()).toEqual(["Todos"]);
+
+    act(() => window.history.forward());
+    await waitFor(() => expect(customers()).toEqual(["Salud Paredes"]));
+    expect(field.value).toBe("salud");
     expect(activeFilters()).toEqual(["Listo"]);
   });
 });

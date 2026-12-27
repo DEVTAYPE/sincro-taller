@@ -33,14 +33,24 @@ En cada grupo las pruebas se escriben primero, y se comprueba que fallan por lo 
 
 ## 3. Búsqueda
 
-- [ ] 3.1 Escribir primero la prueba de desorden: MSW retiene la respuesta de «salu» y la libera después de mostrar la de «salud»; en pantalla quedan solo los resultados de «salud». Verificar que falla porque el campo no existe
-- [ ] 3.2 Escribir la prueba de cancelación: al escribir otra letra, MSW ve cancelada la petición anterior y no aparece ningún error. Verificar que falla porque el campo no existe
-- [ ] 3.3 Escribir las pruebas del campo: cada letra cambia `q` sin crear historial, vuelve a la página 1 y conserva el estado; borrar quita `q`; «Salud Paredes» conserva el espacio; dos letras en medio de una palabra quedan juntas; el foco sigue en el campo y se anuncia el total. Agregar «Atrás» con el recorrido completo de la especificación, que restaura el campo. Verificar que fallan porque el campo no existe
-- [ ] 3.4 Implementar `OrderSearch` con `replace` y `flushSync` (decisión 9). Verificar que pasan 3.1 y 3.3, que 3.2 sigue fallando por la cancelación, y que la de las dos letras falla si por un momento se quita `flushSync`
-- [ ] 3.5 Pasar el `signal` de TanStack Query a `fetch` en `useSearchOrders` y `useSession`. Verificar que pasa 3.2, y que 3.1 falla si por un momento `q` sale de la `queryKey`
-- [ ] 3.6 Agregar los estilos del campo. Verificar en un navegador real con la red lenta de las herramientas de desarrollo: escribir «salud» rápido, peticiones canceladas en el panel de red, corregir en medio del texto, «Atrás» y uso completo con teclado
-- [ ] 3.7 Revisar las pantallas con el agente `revisor-a11y` y corregir lo que corresponda a este cambio. Verificar que no queda ningún hallazgo sin corregir o sin explicar en el resumen
-- [ ] 3.8 Comprobación final desde una instalación limpia: `npm ci`, `build`, `typecheck`, `lint` y `test` terminan con código 0 en PowerShell. Verificar que en `apps/web` no hay `any`, `@ts-ignore` ni un `useEffect` que pida datos, que la base de desarrollo conserva sus datos y que los puertos 3000 y 5173 quedaron libres
+- [x] 3.1 Escribir primero la prueba de desorden: MSW retiene la respuesta de «salu» y la libera después de mostrar la de «salud»; en pantalla quedan solo los resultados de «salud». Verificar que falla porque el campo no existe
+- [x] 3.2 Escribir la prueba de cancelación: al escribir otra letra, MSW ve cancelada la petición anterior y no aparece ningún error. Verificar que falla porque el campo no existe
+- [x] 3.3 Escribir las pruebas del campo: cada letra cambia `q` sin crear historial, vuelve a la página 1 y conserva el estado; borrar quita `q`; «Salud Paredes» conserva el espacio; dos letras en medio de una palabra quedan juntas; el foco sigue en el campo y se anuncia el total. Agregar «Atrás» con el recorrido completo de la especificación, que restaura el campo. Verificar que fallan porque el campo no existe
+- [x] 3.4 Implementar `OrderSearch` con `replace` y `flushSync` (decisión 9). Verificar que pasan 3.1 y 3.3, que 3.2 sigue fallando por la cancelación, y que la de las dos letras falla si por un momento se quita `flushSync`
+- [x] 3.5 Pasar el `signal` de TanStack Query a `fetch` en `useSearchOrders` y `useSession`. Verificar que pasa 3.2, y que 3.1 falla si por un momento `q` sale de la `queryKey`
+- [x] 3.6 Agregar los estilos del campo. Verificar en un navegador real con la red lenta de las herramientas de desarrollo: escribir «salud» rápido, peticiones canceladas en el panel de red, corregir en medio del texto, «Atrás» y uso completo con teclado
+- [x] 3.7 Revisar las pantallas con el agente `revisor-a11y` y corregir lo que corresponda a este cambio. Verificar que no queda ningún hallazgo sin corregir o sin explicar en el resumen
+- [x] 3.8 Comprobación final desde una instalación limpia: `npm ci`, `build`, `typecheck`, `lint` y `test` terminan con código 0 en PowerShell. Verificar que en `apps/web` no hay `any`, `@ts-ignore` ni un `useEffect` que pida datos, que la base de desarrollo conserva sus datos y que los puertos 3000 y 5173 quedaron libres
+
+## 4. Espera al escribir
+
+Pedido por Desarrollador (taypedev) al probar el grupo 3: escribir «jorge» rápido hacía 5 peticiones.
+
+- [x] 4.1 Escribir primero las pruebas: al escribir «jorge» seguido la API recibe una sola petición, y elegir un estado no espera. Verificar que la primera falla porque se pide por cada letra
+- [x] 4.2 Esperar 300 ms en `useSearchOrders` cuando cambia el texto (decisión 10). Verificar que pasan todas las pruebas, y que las nuevas fallan si por un momento se quita la espera o se aplica a todo
+- [x] 4.3 Verificar en un navegador real que «jorge» escrito rápido hace una sola petición, y que `build`, `typecheck`, `lint` y `test` terminan con código 0
+- [x] 4.4 Corregir lo que encontró `revisor-nucleo`: la espera se comparaba con el último texto pedido y no con el anterior. Escribir primero las pruebas de corregir una letra sin pausas y de elegir un estado durante la pausa, y sumar la de cambiar de página. Verificar que las dos primeras fallan antes del arreglo, y que `build`, `typecheck`, `lint` y `test` terminan con código 0
+- [x] 4.5 Aplicar lo aprobado por Desarrollador (taypedev) después de la revisión: ocultar la paginación mientras la lista se actualiza, con su prueba escrita antes; anotar en `design.md` el riesgo del foco, y corregir los textos de la búsqueda en los diagramas 1 y 3. Verificar que los diagramas siguen siendo JSON válido, y que `build`, `typecheck`, `lint` y `test` terminan con código 0
 
 ## Workflow follow-up
 

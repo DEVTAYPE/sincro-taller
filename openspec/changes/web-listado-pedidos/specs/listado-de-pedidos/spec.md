@@ -58,11 +58,15 @@ El listado SHALL indicar la página actual, cuántas hay y cuántos pedidos cump
 - **THEN** la dirección es `/pedidos?q=sal`, el campo dice «sal», el filtro marcado es «Todos» y se ven los resultados de «sal» en todos los estados
 
 ### Requirement: Búsqueda por cliente
-Cada cambio en el campo de búsqueda SHALL actualizar `q` y los resultados sin crear una entrada en el historial, volver a la página 1 y conservar el estado elegido. El campo MUST conservar lo escrito y la posición del cursor.
+Cada cambio en el campo de búsqueda SHALL actualizar `q` y los resultados sin crear una entrada en el historial, volver a la página 1 y conservar el estado elegido. El campo MUST conservar lo escrito y la posición del cursor. Al escribir seguido, la web MUST esperar una pausa y pedir solo los resultados del texto final. Elegir un estado o una página MUST NOT esperar.
 
 #### Scenario: Escribir una búsqueda
 - **WHEN** en `/pedidos?status=READY&page=2` se escribe «sal» letra por letra
 - **THEN** la dirección termina en `/pedidos?status=READY&q=sal`, y un solo «Atrás» lleva a la entrada anterior a la búsqueda
+
+#### Scenario: Escritura rápida
+- **WHEN** en `/pedidos` se escribe «jorge» sin pausas entre las letras
+- **THEN** el campo y la dirección cambian con cada letra, y la API recibe una sola petición, la de «jorge»
 
 #### Scenario: Borrar la búsqueda
 - **WHEN** se borra todo el texto

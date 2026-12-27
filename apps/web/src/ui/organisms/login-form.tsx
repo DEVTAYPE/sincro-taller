@@ -41,8 +41,10 @@ export function LoginForm() {
       <FormField label="Contraseña" name="password" type="password" autoComplete="current-password" error={errors.password} />
       {/* aria-disabled y no disabled, que quitaría el foco del botón durante el envío. */}
       <Button type="submit" aria-disabled={login.isPending}>
-        {login.isPending ? "Ingresando…" : "Ingresar"}
+        Ingresar
       </Button>
+      {/* Fuera del botón: al enviar con Enter el foco está en un campo, y su texto no se leería. */}
+      <p role="status">{login.isPending && "Ingresando…"}</p>
     </form>
   );
 }

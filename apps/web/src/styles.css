@@ -166,6 +166,11 @@ a {
   border-color: var(--color-error);
 }
 
+/* Safari dibuja los campos de búsqueda a su manera e ignora parte de los estilos de arriba. */
+.text-input[type="search"] {
+  appearance: textfield;
+}
+
 /* Avisos y estados */
 
 .notice {
@@ -217,6 +222,13 @@ a {
 .login-form {
   display: grid;
   gap: var(--space-6);
+  width: 100%;
+  max-width: 24rem;
+}
+
+/* Búsqueda */
+
+.order-search {
   width: 100%;
   max-width: 24rem;
 }
