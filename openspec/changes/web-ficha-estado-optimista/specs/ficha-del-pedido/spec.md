@@ -22,7 +22,7 @@ La ficha SHALL ofrecer un botón que nombra el estado siguiente y lleva el pedid
 - **THEN** el estado cambia, el foco sigue en el botón, y se anuncia «En corte»
 
 ### Requirement: Reversión si el cambio falla
-Si el cambio falla, la ficha SHALL volver al estado anterior y mostrar un aviso, anunciado a las tecnologías de asistencia, que dice de quién es el pedido, qué cambio no se hizo y por qué, sin detalles técnicos. MUST poder intentarse otra vez. Si la consulta posterior muestra que el cambio sí se guardó, MUST verse ese estado, sin el aviso.
+Si el cambio falla, la ficha SHALL volver al estado anterior y mostrar un aviso, anunciado a las tecnologías de asistencia, que dice de quién es el pedido, qué cambio no se hizo y por qué, sin detalles técnicos. MUST poder intentarse otra vez. Si la consulta posterior muestra que el cambio sí se guardó, MUST verse ese estado, sin el aviso. Revertir MUST NOT deshacer otros cambios del pedido guardados mientras tanto.
 
 #### Scenario: Fallo del servidor
 - **WHEN** se pulsa «Pasar a En corte» en el pedido de «Lucía Fernández», en `PENDING`, y la API responde 500
@@ -40,12 +40,16 @@ Si el cambio falla, la ficha SHALL volver al estado anterior y mostrar un aviso,
 - **WHEN** la API guarda el cambio, pero la conexión se corta antes de que llegue su respuesta
 - **THEN** la ficha termina mostrando «En corte», sin un aviso que diga que no se pudo
 
+#### Scenario: Edición guardada durante el cambio
+- **WHEN** con el cambio en curso se edita la prenda y se guarda, y después el cambio falla
+- **THEN** la ficha vuelve al estado anterior con la prenda nueva, sin verse la de antes
+
 #### Scenario: Sesión vencida
 - **WHEN** la sesión venció y se pulsa el botón, por lo que la API responde 401
 - **THEN** la web muestra `/login` y, al iniciar sesión, la ficha con el estado que tiene la API
 
 ### Requirement: Fallo después de salir de la ficha
-Si el cambio falla cuando ya se salió de la ficha, el mismo aviso SHALL aparecer en la página del taller que esté abierta y anunciarse. MUST NOT mover el foco ni la posición de esa página, ni alterar lo escrito en ella. MUST desaparecer al ir a otra página, y otro taller MUST NOT verlo.
+Si el cambio falla cuando ya se salió de la ficha, el mismo aviso SHALL aparecer en la página del taller que esté abierta y anunciarse. MUST NOT mover el foco ni la posición de esa página. Lo escrito en un formulario MUST conservarse cuando el cambio termina, falle o no. El aviso MUST desaparecer al ir a otra página, y otro taller MUST NOT verlo.
 
 #### Scenario: Volver al listado antes del fallo
 - **WHEN** se pulsa «Pasar a En corte» en el pedido de «Lucía Fernández», se vuelve al listado y después la API responde 500
@@ -54,6 +58,10 @@ Si el cambio falla cuando ya se salió de la ficha, el mismo aviso SHALL aparece
 #### Scenario: Formulario a medio escribir
 - **WHEN** el fallo llega mientras se escribe un pedido nuevo
 - **THEN** aparece el aviso, y lo escrito y el foco siguen donde estaban
+
+#### Scenario: Edición del mismo pedido a medio escribir
+- **WHEN** con el cambio en curso se abre «Editar pedido» y se escribe, y después el cambio termina, bien o mal
+- **THEN** el formulario sigue a la vista con lo escrito, y se puede guardar
 
 #### Scenario: Cambio de página
 - **WHEN** el aviso está a la vista y se va a otra página
@@ -76,13 +84,25 @@ Si la API responde 409, el aviso SHALL explicar que el pedido ya había cambiado
 
 #### Scenario: Pedido eliminado en otra pestaña
 - **WHEN** el pedido ya no existe y se pulsa el botón, por lo que la API responde 404
-- **THEN** aparece «No encontramos el pedido» con un enlace al listado
+- **THEN** aparece «No encontramos el pedido» con un enlace al listado, sin otro aviso que lo repita
+
+#### Scenario: La ficha ya decía que el pedido no existe
+- **WHEN** la ficha muestra «No encontramos el pedido» con un cambio en curso, y después la API responde 404 al cambio
+- **THEN** la ficha no vuelve a mostrar los datos del pedido ni agrega un aviso
 
 ### Requirement: Un cambio de estado a la vez
-Mientras un cambio está en curso, el botón SHALL estar bloqueado, indicarlo a las tecnologías de asistencia y conservar el foco. MUST NOT enviarse otro cambio del mismo pedido, tampoco si se sale de la ficha y se vuelve a ella.
+Mientras un cambio está en curso, el botón SHALL estar bloqueado, indicarlo a las tecnologías de asistencia y conservar el foco. MUST NOT enviarse otro cambio del mismo pedido, tampoco si se sale de la ficha y se vuelve a ella. Pulsar dos veces seguidas o mantener Enter MUST contar como una sola pulsación, aunque la API responda entre una y otra: un estado no se puede deshacer.
 
 #### Scenario: Doble clic
-- **WHEN** se pulsa el botón dos veces seguidas en un pedido en `PENDING`
+- **WHEN** se pulsa el botón dos veces seguidas en un pedido en `PENDING`, y la API responde antes de la segunda
+- **THEN** la API recibe una sola petición, y el pedido queda en `CUTTING`
+
+#### Scenario: Clic repetido por una tecla mantenida
+- **WHEN** el botón recibe un segundo clic 600 ms después del primero, sin que la página reciba la tecla
+- **THEN** la API recibe una sola petición
+
+#### Scenario: Enter mantenido
+- **WHEN** se mantiene Enter durante 2 segundos en el botón de un pedido en `PENDING`
 - **THEN** la API recibe una sola petición, y el pedido queda en `CUTTING`
 
 #### Scenario: Salir y volver durante el cambio
@@ -130,12 +150,24 @@ En modo prueba, la ficha SHALL mostrar la casilla «Simular fallo del servidor»
 - **WHEN** se pulsa «Cancelar» o Escape
 - **THEN** el diálogo se cierra, el foco vuelve a «Eliminar pedido», la API no recibe nada y el pedido sigue en la ficha
 
+#### Scenario: Saltar a la ficha de otro pedido
+- **WHEN** el diálogo está abierto y se salta en el historial a la ficha de otro pedido
+- **THEN** aparece la otra ficha con el foco en su título, sin el diálogo
+
 ### Requirement: Resultado de la eliminación
-Al confirmar, la web SHALL esperar la respuesta de la API sin quitar el pedido, indicarlo e ignorar otra confirmación. Si se elimina, MUST llevar al listado del que se vino, con un aviso. Si falla, MUST cerrar el diálogo y mostrar un aviso en la ficha, con el pedido todavía visible.
+Al confirmar, la web SHALL esperar la respuesta de la API sin quitar el pedido, indicarlo e ignorar otra confirmación. Si se elimina, MUST llevar al listado del que se vino, con un aviso. Si falla, MUST cerrar el diálogo y mostrar un aviso en la ficha, con el pedido todavía visible. La ficha de un pedido eliminado MUST NOT quedar a la vista, tampoco si se salió de ella y se volvió durante la espera.
 
 #### Scenario: Respuesta que tarda
 - **WHEN** se confirma y la API aún no responde
 - **THEN** el diálogo sigue abierto con «Eliminando…», y pulsar otra vez «Sí, eliminar» no envía otra petición
+
+#### Scenario: Salir y volver durante la espera
+- **WHEN** se confirma, se sale de la ficha con «Atrás», se abre otra vez y después la API responde 204
+- **THEN** aparece «No encontramos el pedido» con un enlace al listado
+
+#### Scenario: Saltar a otra ficha y volver durante la espera
+- **WHEN** se confirma, se salta en el historial a la ficha de otro pedido, se vuelve y después la API confirma la eliminación
+- **THEN** aparece «No encontramos el pedido» con un enlace al listado, y no los datos del pedido
 
 #### Scenario: Pedido eliminado
 - **WHEN** se llegó a la ficha desde `/pedidos?status=READY&page=2`, se confirma y la API responde 204
@@ -150,7 +182,7 @@ Al confirmar, la web SHALL esperar la respuesta de la API sin quitar el pedido, 
 - **THEN** aparece «No encontramos el pedido» con un enlace al listado
 
 ### Requirement: Copia del enlace de seguimiento
-La ficha SHALL ofrecer un botón que copia la dirección completa de `/seguimiento/:token`, con el dominio, y avisar del resultado a la vista y a las tecnologías de asistencia. Si el navegador no permite copiar, el aviso MUST mostrar la dirección para copiarla a mano.
+La ficha SHALL ofrecer un botón que copia la dirección completa de `/seguimiento/:token`, con el dominio, y avisar del resultado a la vista y a las tecnologías de asistencia. Si el navegador no permite copiar, MUST mostrarse la dirección completa en un campo que se pueda alcanzar y seleccionar con el teclado.
 
 #### Scenario: Enlace copiado
 - **WHEN** se pulsa «Copiar enlace de seguimiento» en `https://taller.test`
@@ -158,8 +190,16 @@ La ficha SHALL ofrecer un botón que copia la dirección completa de `/seguimien
 
 #### Scenario: El navegador no permite copiar
 - **WHEN** el navegador rechaza la copia o no tiene portapapeles
-- **THEN** aparece un aviso de que no se pudo copiar, con la dirección completa a la vista
+- **THEN** aparece un aviso de que no se pudo copiar, con la dirección completa a la vista en el campo «Enlace de seguimiento»
+
+#### Scenario: Copiar a mano con el teclado
+- **WHEN** después de ese aviso se pulsa Tab en el botón
+- **THEN** el foco pasa al campo, con toda la dirección seleccionada
 
 #### Scenario: Copiar dos veces
-- **WHEN** se pulsa el botón otra vez con «Enlace copiado» a la vista
+- **WHEN** se pulsa el botón otra vez con «Enlace copiado», o el aviso de que no se pudo, a la vista
 - **THEN** el aviso se anuncia de nuevo
+
+#### Scenario: Saltar a otra ficha después de copiar
+- **WHEN** se copia el enlace de un pedido y se salta en el historial a la ficha de otro
+- **THEN** la otra ficha no muestra «Enlace copiado» ni la dirección

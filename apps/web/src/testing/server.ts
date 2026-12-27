@@ -134,4 +134,12 @@ export const server = setupServer(
     if (!isNext) return errorResponse(409, "El pedido no puede pasar a ese estado");
     return HttpResponse.json(updateOrder(session, order, { status }));
   }),
+
+  http.delete<{ id: string }>("/api/orders/:id", ({ params }) => {
+    if (!session) return errorResponse(401, "Debes iniciar sesión");
+    const order = findOrder(session, params.id);
+    if (!order) return errorResponse(404, "No encontramos el pedido");
+    setOrders(session, (orders.get(session.id) ?? []).filter((item) => item !== order));
+    return new HttpResponse(null, { status: 204 });
+  }),
 );

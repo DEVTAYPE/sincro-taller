@@ -17,6 +17,10 @@ Al volver a una pestaña abierta, y antes de guardar un pedido, cambiar su estad
 - **WHEN** las dos pestañas están a la vista en ventanas distintas y en la ficha de la primera se avanza el estado o se confirma la eliminación
 - **THEN** aparece el mismo aviso, y la API no recibe el cambio ni la eliminación
 
+#### Scenario: Vuelve el primer taller
+- **WHEN** después de ese aviso por avanzar el estado o eliminar, «Taller Rosa» inicia sesión otra vez en la otra pestaña y se vuelve a la primera
+- **THEN** aparece la ficha, y se puede avanzar el estado o eliminar el pedido sin recargar la página
+
 #### Scenario: El mismo taller inicia sesión otra vez
 - **WHEN** la sesión de «Taller Rosa» vence, vuelve a iniciarla en otra pestaña y regresa al formulario
 - **THEN** lo escrito sigue ahí y se puede guardar

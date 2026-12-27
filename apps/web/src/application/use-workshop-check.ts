@@ -15,6 +15,9 @@ export async function checkWorkshop(queryClient: QueryClient): Promise<boolean> 
   if (!session || session.id === current.id) return true;
 
   queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== SESSION_KEY[0] });
+  // También los cambios en curso: los de waitForWorkshop no terminan nunca y, si vuelve el primer taller, sus
+  // botones seguirían bloqueados.
+  queryClient.getMutationCache().clear();
   queryClient.setQueryData(SESSION_KEY, session);
   return false;
 }

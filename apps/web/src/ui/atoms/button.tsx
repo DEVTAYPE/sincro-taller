@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 
 interface ButtonProps extends ComponentProps<"button"> {
-  variant?: "primary" | "secondary";
+  variant?: "primary" | "secondary" | "danger";
 }
 
 // "button" por defecto: el valor del navegador es "submit", y enviaría el formulario que lo contenga.

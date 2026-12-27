@@ -60,12 +60,14 @@ apps/web/
     infrastructure/  orders-api.ts *        + advanceStatus y deleteOrder
     application/     use-advance-status.ts  use-delete-order.ts
                      use-workshop-check.ts * + waitForWorkshop, que ya usaba por dentro use-save-order.ts *
+                     use-order.ts *         + isOrderMissing: la última consulta respondió 404
+                     use-is-mounted.ts      si la ficha que inició una eliminación sigue a la vista
     ui/atoms/        button.tsx *           + variante "danger"
                      page-title.tsx *       acepta ref
     ui/organisms/    advance-status.tsx     delete-order.tsx   copy-tracking-link.tsx
                      order-sheet.tsx *      anuncia el estado
     ui/templates/    page-layout.tsx *      pasa la ref del título
-    ui/pages/        order-page.tsx *       protected-page.tsx *
+    ui/pages/        order-page.tsx *       protected-page.tsx *  edit-order-page.tsx *
     testing/         server.ts *  hold.ts *  mock-saves.ts *  setup.ts *
 ```
 
@@ -79,13 +81,16 @@ apps/web/
 | --- | --- |
 | `onMutate` | Cancela las consultas del pedido y de los listados, guarda una copia de todas y escribe el estado nuevo |
 | `mutationFn` | Comprueba el taller y envía el `PATCH` con el estado de destino |
-| `onError` | Restaura las copias |
+| `onError` | Devuelve el estado anterior |
 | `onSettled` | Marca los listados para actualizarse, **espera** la consulta del pedido y entrega el aviso, si corresponde |
 
 - **Cancelar importa**: una consulta que salió antes del clic trae el estado anterior y, al llegar después, taparía el nuevo.
 - **`onSettled` espera la consulta del pedido**, así que el cambio sigue en curso hasta que llega. Con un 409 es la única forma de saber el estado real, y mientras tanto el botón debe seguir bloqueado. El aviso aparece al mismo tiempo que ese estado. Se consulta con `refetchType: "all"`: si ya se salió de la ficha, la consulta no está en uso y por defecto no se repetiría.
 - **Siempre se revierte primero**, también con un 409. Durante esa consulta se ve un instante el estado anterior. No revertir evitaría ese paso, pero si la consulta falla quedaría en pantalla un estado que nadie confirmó.
-- **Solo se restaura lo que sigue en memoria**: `setQueryData(key, (current) => current && copy)`. Si se cerró la sesión durante el cambio, la memoria ya está vacía, y restaurar sin esa condición devolvería los pedidos de un taller justo antes de que entre otro.
+- **Se revierte solo el estado**, sobre lo que haya en memoria: si mientras tanto se editó y guardó el pedido, restaurar la copia mostraría otra vez los datos de antes.
+- **Un listado se restaura completo solo si sigue tal como lo dejó este cambio.** Hace falta la copia porque el pedido pudo salir de un listado filtrado, y no se sabría en qué posición devolverlo. Si algo lo cambió después (otro avance, una edición, una eliminación), solo se corrige el estado de este pedido, si sigue en el listado. Si ya había salido por el filtro, vuelve con la consulta.
+- **Un pedido que ya no existe no se restaura.** La ficha pudo enterarse antes de que respondiera el cambio, por ejemplo al volver a la pestaña. Escribir en su consulta borraría ese 404, y reaparecería la ficha de un pedido eliminado hasta la consulta siguiente.
+- **Lo que ya no está en memoria no se restaura.** Si se cerró la sesión durante el cambio, devolvería los pedidos de un taller justo antes de que entre otro.
 
 *Alternativas:*
 
@@ -110,6 +115,11 @@ Al terminar se marcan con `invalidateQueries`: al volver, la lista corregida se 
 
 El cambio lleva la clave `["advance-status", id]`. `queryClient.isMutating` decide si se envía y `useIsMutating` pinta el botón con `aria-disabled`, que conserva el foco. `useDeleteOrder` usa la misma idea con su propia clave.
 
+- **El bloqueo no basta para un doble clic**: termina cuando la API responde y, si responde rápido, el segundo clic ya pulsa «Pasar a En prueba». En Chrome y con la API local, un doble clic avanzaba dos estados, y mantener Enter llegaba a «Entregado» en 0,6 segundos. Por eso `AdvanceStatus` ignora una pulsación a menos de 700 ms de la anterior y los clics que repite Enter mientras se mantiene.
+- **700 ms y no 500**, que es a la vez el doble clic predeterminado de Windows y lo que tarda en repetirse una tecla mantenida. Un lector de pantalla puede quedarse con la tecla y entregar solo los clics: el segundo llegaría justo en el límite. Es una precaución: no se midió con uno.
+- **Se mide el tiempo y no `event.detail`**, que cuenta los clics del mouse: no cubre dos Enter seguidos, y en una pantalla táctil depende del navegador.
+- **Al cambiar el taller se vacían también los cambios en curso.** `waitForWorkshop` no termina nunca, a propósito: si volviera el primer taller, su botón seguiría bloqueado hasta recargar.
+
 *Alternativa:* la referencia (`useRef`) del formulario. Evita el doble clic, pero se pierde al salir de la ficha: al volver, el botón permitiría un segundo cambio sobre un estado sin confirmar.
 
 ### 5. Qué dice el aviso
@@ -125,7 +135,7 @@ Una función de `domain/` arma el texto con el nombre del cliente, comparando el
 
 - **La segunda fila se puede reconocer** porque, después de un 409, el estado real nunca es el de antes: los estados no retroceden.
 - **Invitar a reintentar es seguro**, también sin conexión: el `PATCH` lleva el destino, y repetirlo no salta un estado. Por eso no hace falta el aviso de «sin confirmar» que tiene la creación.
-- **401 y 404 no tienen un caso propio.** La consulta de `onSettled` recibe el mismo código, y las pantallas que ya existen lo resuelven: el login y «No encontramos el pedido».
+- **401 y 404 no tienen un texto propio.** La consulta de `onSettled` recibe el mismo código, y las pantallas que ya existen lo resuelven: el login y «No encontramos el pedido». Con un 404 y la ficha a la vista no se agrega el aviso, que diría lo mismo dos veces. Si ya se salió de ella, sí: es lo único que lo explica. Lo decide `ProtectedPage`, que conoce la dirección: la ficha a la vista puede no ser la misma que inició el cambio, si se salió y se volvió.
 
 **Dónde se ve.** `ProtectedPage` guarda el aviso y lo muestra en su región `aria-live="polite"`, encima del título. Se lo pasa a las páginas como contexto del `Outlet`, y `useAdvanceStatus` lo llama al terminar, aunque la ficha ya no esté: el aviso aparece donde esté el usuario.
 
@@ -159,10 +169,12 @@ La casilla aparece si `import.meta.env.VITE_TEST_MODE === "true"`, comparado con
 
 - **Textos**: título «¿Eliminar este pedido?», descripción «Se eliminará el pedido de Lucía Fernández y su enlace de seguimiento dejará de funcionar. No se puede deshacer», y los botones «Cancelar» y «Sí, eliminar».
 - **«Cancelar» va primero**: `showModal` enfoca el primer control, y un Enter repetido no debe eliminar.
-- **Con la eliminación en curso**, «Cancelar» y Escape no hacen nada, porque cerrar parecería detenerla. Chrome permite cerrar con un segundo Escape a pesar de eso: el resultado se muestra igual, porque no depende del diálogo.
-- **Si falla, el diálogo se cierra** y el aviso queda en la ficha, encima del botón. Con el diálogo abierto, el resto de la página no se anuncia, y si se cerró antes de la respuesta, un aviso dentro no se vería.
-- **Después de un fallo se consulta otra vez el pedido.** Si ya no existe, porque otra pestaña lo eliminó o porque se perdió la respuesta, aparece «No encontramos el pedido».
+- **Con la eliminación en curso**, «Cancelar» y Escape no hacen nada, porque cerrar parecería detenerla. Un segundo Escape cierra el diálogo aunque la página lo impida, salvo con `closedby="none"`. En un navegador que no conozca ese atributo, el resultado se muestra igual, porque no depende del diálogo.
+- **Si falla, el diálogo se cierra** y el aviso queda en la ficha, encima del botón. Con el diálogo abierto, el resto de la página no se anuncia, y si se cerró antes de la respuesta, un aviso dentro no se vería. Lo cierra la ficha que confirmó, si sigue a la vista.
+- **Después de un fallo se consulta otra vez el pedido.** Si ya no existe, porque otra pestaña lo eliminó o porque se perdió la respuesta, aparece «No encontramos el pedido», y los listados se vacían: todavía lo tenían.
 - **Al terminar bien**, el hook quita el pedido de la memoria y vacía los listados. La navegación va en las opciones de `mutate`, con `replace` y el aviso en el estado del historial, igual que al guardar el formulario.
+- **Si se salió de la ficha durante la espera**, el pedido se vacía con `resetQueries` en vez de quitarse. Quitarlo no avisa a quien lo tenga a la vista: al volver a la ficha antes de la respuesta, quedaría la de un pedido eliminado. Así se consulta otra vez, y aparece «No encontramos el pedido».
+- **El diálogo se cierra antes de navegar.** Si solo desaparece con la ficha, la región del aviso vuelve a estar disponible ya con su texto, y Chrome no la anuncia: medido, 0 de 5 veces. Cerrándolo antes, 8 de 8.
 
 *Alternativa:* `window.confirm`. Es accesible y una sola línea, pero no permite mostrar la espera y el navegador decide los textos de los botones.
 
@@ -171,14 +183,23 @@ La casilla aparece si `import.meta.env.VITE_TEST_MODE === "true"`, comparado con
 `navigator.clipboard.writeText` con `window.location.origin` y `/seguimiento/<token>`. El token solo tiene letras, cifras, `-` y `_`: no hay que codificarlo.
 
 - **El portapapeles solo existe con HTTPS o en `localhost`.** Al abrir la web desde un celular por la dirección IP del equipo, no está. Ese caso y el rechazo del navegador terminan en el mismo aviso, con la dirección para copiarla a mano.
-- **El aviso va en una región `aria-live="polite"` que existe siempre**, y se vacía al pulsar: así copiar dos veces se anuncia dos veces.
+- **La dirección va en un campo de solo lectura** que se selecciona al recibir el foco: un texto suelto no se puede alcanzar con Tab. Es de varias líneas porque en un celular no cabe en una, y queda fuera de la región anunciada para que no se lea el token letra por letra.
+- **El aviso va en una región `aria-live="polite"` que existe siempre**, y se vacía al pulsar, con `flushSync`: así copiar dos veces se anuncia dos veces. Sin portapapeles el fallo es inmediato, y React juntaría los dos cambios en ninguno.
 - **Es la única operación que no pasa por `application/`**: no hay petición ni datos que compartir.
 
 ### 10. Disposición
 
-De arriba abajo: título, bloque del estado, «Editar pedido», «Copiar enlace de seguimiento», «Volver a los pedidos», datos y, al final, «Eliminar pedido». «Pasar a…» queda como único botón principal, y eliminar, lejos de lo que se usa a diario.
+De arriba abajo: título, bloque del estado, «Editar pedido», «Volver a los pedidos», «Copiar enlace de seguimiento», datos y, al final, «Eliminar pedido». «Pasar a…» queda como único botón principal, y eliminar, lejos de lo que se usa a diario. Copiar es el último de su fila porque su aviso y su campo aparecen debajo: así Tab sigue el mismo orden que la vista.
 
-### 11. Pruebas
+La ficha lleva `key={order.id}`. Al saltar varias páginas del historial, React Router pasa de un pedido a otro sin desmontarla: sin la clave se conservarían el aviso de la copia y el diálogo de eliminar, que ya nombraría al otro cliente. Con ella, además, el foco va al título nuevo.
+
+### 11. La edición abierta durante un cambio
+
+La edición espera una respuesta nueva antes de mostrar el formulario y usa la misma consulta que la ficha. Sin más, la consulta final de un cambio de estado reemplazaba el formulario por la carga, y se perdía lo escrito. `EditOrderPage` guarda el pedido con que abrió el formulario y desde entonces no vuelve a la carga ni al error. Si el pedido ya no existe, lo dice al guardar.
+
+*Alternativa:* no consultar el pedido al terminar si la edición está abierta. El aviso de un 409 necesita esa consulta.
+
+### 12. Pruebas
 
 - **Primero la prueba**, con la aplicación completa y la respuesta retenida con `hold`: el estado nuevo se comprueba con la petición detenida, no con una espera de tiempo.
 - **MSW suma `PATCH` y `DELETE`** con las reglas de la API: 409 si el destino no es el siguiente, 500 con el encabezado y 404 si no existe.
@@ -196,3 +217,10 @@ De arriba abajo: título, bloque del estado, «Editar pedido», «Copiar enlace 
 - [Otro taller puede entrar entre la comprobación y el envío] → El mismo riesgo aceptado al guardar. La API responde 404, porque el pedido no es suyo.
 - [«Atrás» después de eliminar puede llevar a una dirección del pedido eliminado] → Muestra «No encontramos el pedido», con un enlace al listado.
 - [`VITE_TEST_MODE=true` en producción mostraría la casilla] → Sin `ALLOW_SIMULATED_FAILURE` en la API no provoca nada, y las dos vienen desactivadas.
+- [Quien quiera avanzar dos estados debe esperar 0,7 segundos entre uno y otro] → Es menos de lo que toma leer el botón nuevo, y un avance de más no se puede deshacer.
+- [Con un lector de pantalla, y Windows configurado para tardar más de 0,7 segundos en repetir una tecla, mantener Enter podría avanzar dos estados] → No es la configuración predeterminada.
+- [Si se avanzan dos pedidos desde un listado filtrado y falla el primero, puede faltar un instante] → No se sabría en qué posición devolverlo. Vuelve con la consulta.
+- [El botón bloqueado se ve igual que uno disponible] → Un lector de pantalla lo indica y el cursor cambia, pero quien usa el teclado o un celular solo nota que no responde. Dura lo que tarda la API.
+- [Si un cambio de estado falla con el diálogo de eliminar abierto, el aviso no se anuncia] → Queda a la vista al cerrarlo.
+- [Si se sale de la ficha durante la eliminación y esta falla, no hay aviso, y un diálogo abierto otra vez al volver queda abierto] → Nunca se mostró como eliminado: sigue en el listado, y el diálogo permite reintentar o cancelar.
+- [Si la API guardó el cambio, pero no llegan ni su respuesta ni la consulta posterior, el aviso dice que no se pudo] → No hay forma de saberlo sin conexión. Repetirlo es seguro: responde 409 y muestra el estado real.

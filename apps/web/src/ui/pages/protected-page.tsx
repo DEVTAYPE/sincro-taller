@@ -68,6 +68,7 @@ export function ProtectedPage() {
   // El estado del historial sobrevive a una recarga y a «Atrás», que llegan como POP: sin esto, el
   // aviso se repetiría.
   const notice = navigationType === NavigationType.Pop ? null : readNotice(state);
+  const isFailureSheet = pathname === `/pedidos/${failure?.orderId}`;
 
   return (
     <>
@@ -76,9 +77,10 @@ export function ProtectedPage() {
           pantalla lo lea. Sin role="status", que las páginas ya usan para lo suyo. */}
       <div aria-live="polite" className="page-notice">
         {notice && <p className="notice notice--success">{notice}</p>}
-        {failure && (
+        {/* Si el pedido ya no existe, su ficha lo dice: el aviso lo repetiría. */}
+        {failure && !(isFailureSheet && failure.isMissing) && (
           // Fuera de la ficha no se desplaza: movería el listado o el formulario que se está usando.
-          <p ref={pathname === `/pedidos/${failure.orderId}` ? showInView : undefined} className="notice notice--error">
+          <p ref={isFailureSheet ? showInView : undefined} className="notice notice--error">
             {failure.message}
           </p>
         )}

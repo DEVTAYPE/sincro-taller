@@ -1,11 +1,11 @@
 import { orderQuerySchema, type OrderListResponse, type OrderResponse, type OrderStatus } from "@sincro/schemas";
-import { useIsMutating, useMutation, useQueryClient, type QueryKey } from "@tanstack/react-query";
+import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
 import type { OrderFailure } from "../domain/notice";
 import { withOrderStatus } from "../domain/order-list-update";
 import { describeStatusFailure } from "../domain/order-status";
 import { ApiError } from "../infrastructure/api-client";
 import { advanceStatus } from "../infrastructure/orders-api";
-import { orderKey } from "./use-order";
+import { isOrderMissing, orderKey } from "./use-order";
 import { waitForWorkshop } from "./use-workshop-check";
 
 interface StatusChange {
@@ -34,19 +34,29 @@ export function useAdvanceStatus(id: string, onFailure: (failure: OrderFailure |
       await Promise.all([queryClient.cancelQueries({ queryKey }), queryClient.cancelQueries({ queryKey: ["orders"] })]);
 
       const order = queryClient.getQueryData<OrderResponse>(queryKey);
-      const lists = queryClient.getQueriesData<OrderListResponse>({ queryKey: ["orders"] });
       queryClient.setQueryData(queryKey, order && { ...order, status });
-      for (const [listKey, list] of lists) {
-        const { status: filter } = orderQuerySchema.parse(listKey[1]);
-        queryClient.setQueryData(listKey, list && withOrderStatus(list, filter, { id, status }));
-      }
-      const copies: [QueryKey, unknown][] = [[queryKey, order], ...lists];
-      return copies;
+      const lists = queryClient.getQueriesData<OrderListResponse>({ queryKey: ["orders"] }).map(([key, copy]) => {
+        const { status: filter } = orderQuerySchema.parse(key[1]);
+        const written = queryClient.setQueryData<OrderListResponse>(key, copy && withOrderStatus(copy, filter, { id, status }));
+        return { key, filter, copy, written };
+      });
+      return { previousStatus: order?.status, lists };
     },
-    onError: (_error, _change, copies = []) => {
-      // Solo lo que sigue en memoria: si se cerró la sesión, restaurar devolvería los pedidos de este
-      // taller justo antes de que entre otro.
-      for (const [key, copy] of copies) queryClient.setQueryData(key, (current: unknown) => current && copy);
+    // Lo que ya no está en memoria no se restaura: si se cerró la sesión, volverían los pedidos de este taller
+    // justo antes de que entre otro.
+    onError: (_error, _change, context) => {
+      // Tampoco un pedido que ya no existe: escribirlo borraría el 404 de su consulta, y la ficha reaparecería.
+      if (!context?.previousStatus || isOrderMissing(queryClient, id)) return;
+      const previous = { id, status: context.previousStatus };
+      // Solo el estado: el pedido pudo editarse y guardarse mientras tanto.
+      queryClient.setQueryData<OrderResponse>(queryKey, (order) => order && { ...order, ...previous });
+      for (const { key, filter, copy, written } of context.lists) {
+        // La copia devuelve el pedido a su posición si había salido del listado. Si el listado cambió después,
+        // por otro avance o una eliminación, la copia desharía también eso.
+        queryClient.setQueryData<OrderListResponse>(key, (list) =>
+          list === written ? copy : list && withOrderStatus(list, filter, previous),
+        );
+      }
     },
     // El cambio sigue en curso hasta que llega el pedido: con un 409 es la única forma de saber en qué
     // estado está, y el botón no debe permitir otro avance antes.
@@ -59,7 +69,7 @@ export function useAdvanceStatus(id: string, onFailure: (failure: OrderFailure |
       if (!error || !order) return;
       const isConflict = error instanceof ApiError && error.status === 409;
       const message = describeStatusFailure(order, { target: status, isConflict, message: error.message });
-      if (message) onFailure({ orderId: id, message });
+      if (message) onFailure({ orderId: id, message, isMissing: isOrderMissing(queryClient, id) });
     },
   });
 

@@ -5,9 +5,11 @@ export function readNotice(state: unknown): string | null {
   return typeof state.notice === "string" ? state.notice : null;
 }
 
-// El aviso de un cambio que falló. A diferencia del anterior no viaja en el historial: puede llegar cuando
-// ya se está en otra página.
+// Un cambio que falló, con el texto de su aviso. A diferencia del anterior no viaja en el historial: puede
+// llegar cuando ya se está en otra página.
 export interface OrderFailure {
   orderId: string;
   message: string;
+  // El pedido ya no existe.
+  isMissing: boolean;
 }

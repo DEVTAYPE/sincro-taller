@@ -6,7 +6,7 @@ En cada grupo las pruebas se escriben primero, y se comprueba que fallan por lo 
 
 ## 1. Estado optimista
 
-- [x] 1.1 Agregar `PATCH /api/orders/:id/status` a `testing/server.ts`, con 409, 404 y 500 con `X-Simulate-Failure: 1`, y permitir `patch` en `hold` (design.md, decisión 11). Verificar que las pruebas existentes siguen pasando
+- [x] 1.1 Agregar `PATCH /api/orders/:id/status` a `testing/server.ts`, con 409, 404 y 500 con `X-Simulate-Failure: 1`, y permitir `patch` en `hold` (design.md, decisión 12). Verificar que las pruebas existentes siguen pasando
 - [x] 1.2 Escribir en `ui/pages/order-status.test.tsx` las pruebas del avance con la respuesta retenida: estado y botón nuevos antes de que responda la API, cuerpo exacto del `PATCH`, consulta del pedido al terminar, consulta anterior que llega tarde, estado anunciado y uso solo con teclado. Verificar que fallan porque el botón no existe
 - [x] 1.3 Escribir las pruebas de los fallos: 500 con reversión y aviso literal, sin conexión, reintento correcto y fallo repetido que se anuncia otra vez, respuesta perdida sin aviso, 401 con regreso a la ficha, 409 con otro estado, con el mismo destino y con la consulta fallida, y 404. Verificar que fallan porque el botón no existe
 - [x] 1.4 Escribir las pruebas del bloqueo y del foco: doble clic, dos clics en el mismo instante, salir y volver durante el cambio, `aria-disabled` con el foco en el botón, entrega con el foco en el título, fallo al entregar, y entrega hecha en otra pestaña con el foco en «Editar pedido». Verificar que fallan porque el botón no existe
@@ -22,14 +22,38 @@ En cada grupo las pruebas se escriben primero, y se comprueba que fallan por lo 
 
 ## 2. Eliminar y copiar el enlace
 
-- [ ] 2.1 Agregar `DELETE /api/orders/:id` a `testing/server.ts`, permitir `delete` en `hold` y reemplazar `showModal` y `close` en `setup.ts` (decisión 11). Verificar que las pruebas existentes siguen pasando
-- [ ] 2.2 Escribir en `ui/pages/order-deletion.test.tsx` las pruebas del diálogo: título, descripción con el cliente, foco en «Cancelar», y cancelar con el botón y con Escape, sin peticiones y con el foco de vuelta. Verificar que fallan porque el botón no existe
-- [ ] 2.3 Escribir las pruebas del resultado: respuesta retenida con «Eliminando…» y el pedido todavía visible, confirmación repetida con una sola petición, «Cancelar» y Escape sin efecto durante la espera, listado con sus filtros, «Pedido eliminado» y el foco en el título, sin el pedido en ningún momento, 500 con el aviso literal, sin conexión y 404. Agregar a `workshop-change.test.tsx` la eliminación con otro taller en la sesión. Verificar que fallan porque el botón no existe
-- [ ] 2.4 Escribir en `ui/pages/tracking-link.test.tsx` las pruebas de la copia: dirección completa en el portapapeles, «Enlace copiado» anunciado también la segunda vez, y dirección a la vista si el navegador la rechaza o no tiene portapapeles. Verificar que fallan porque el botón no existe
-- [ ] 2.5 Implementar `deleteOrder` en `orders-api.ts`, `useDeleteOrder` y `DeleteOrder`, con la variante `danger` del botón (decisiones 4 y 8). Verificar que pasan las pruebas de 2.2 y 2.3, y que al eliminar no se consulta otra vez el pedido
-- [ ] 2.6 Implementar `CopyTrackingLink` (decisión 9). Verificar que pasan las pruebas de 2.4
-- [ ] 2.7 Agregar los estilos del diálogo y de los avisos. Verificar en un navegador real, con la API: diálogo solo con teclado, Tab que no sale de él, Escape una y dos veces durante la espera, regreso del foco, API apagada al eliminar, enlace pegado en otra pestaña, copia desde la dirección IP del equipo, un cliente de 100 caracteres sin espacios a 320 píxeles, y lo que Chrome entrega a los lectores de pantalla al copiar dos veces y al fallar
-- [ ] 2.8 Actualizar el propósito de `openspec/specs/ficha-del-pedido/spec.md`, que hoy solo menciona consultar y editar. Verificar que `openspec validate --specs --strict` pasa y que `npm run build`, `typecheck`, `lint` y `test` terminan con código 0 desde la raíz en PowerShell
+- [x] 2.1 Agregar `DELETE /api/orders/:id` a `testing/server.ts`, permitir `delete` en `hold` y reemplazar `showModal` y `close` en `setup.ts` (decisión 12). Verificar que las pruebas existentes siguen pasando
+- [x] 2.2 Escribir en `ui/pages/order-deletion.test.tsx` las pruebas del diálogo: título, descripción con el cliente, foco en «Cancelar», y cancelar con el botón y con Escape, sin peticiones y con el foco de vuelta. Verificar que fallan porque el botón no existe
+- [x] 2.3 Escribir las pruebas del resultado: respuesta retenida con «Eliminando…» y el pedido todavía visible, confirmación repetida con una sola petición, «Cancelar» y Escape sin efecto durante la espera, listado con sus filtros, «Pedido eliminado» y el foco en el título, sin el pedido en ningún momento, 500 con el aviso literal, sin conexión y 404. Agregar a `workshop-change.test.tsx` la eliminación con otro taller en la sesión. Verificar que fallan porque el botón no existe
+- [x] 2.4 Escribir en `ui/pages/tracking-link.test.tsx` las pruebas de la copia: dirección completa en el portapapeles, «Enlace copiado» anunciado también la segunda vez, y dirección a la vista si el navegador la rechaza o no tiene portapapeles. Verificar que fallan porque el botón no existe
+- [x] 2.5 Implementar `deleteOrder` en `orders-api.ts`, `useDeleteOrder` y `DeleteOrder`, con la variante `danger` del botón (decisiones 4 y 8). Verificar que pasan las pruebas de 2.2 y 2.3, y que al eliminar no se consulta otra vez el pedido
+- [x] 2.6 Implementar `CopyTrackingLink` (decisión 9). Verificar que pasan las pruebas de 2.4
+- [x] 2.7 Agregar los estilos del diálogo y de los avisos. Verificar en un navegador real, con la API: diálogo solo con teclado, Tab que no sale de él, Escape una y dos veces durante la espera, regreso del foco, API apagada al eliminar, enlace pegado en otra pestaña, copia desde la dirección IP del equipo, un cliente de 100 caracteres sin espacios a 320 píxeles, y lo que Chrome entrega a los lectores de pantalla al copiar dos veces y al fallar
+- [x] 2.8 Actualizar el propósito de `openspec/specs/ficha-del-pedido/spec.md`, que hoy solo menciona consultar y editar. Verificar que `openspec validate --specs --strict` pasa y que `npm run build`, `typecheck`, `lint` y `test` terminan con código 0 desde la raíz en PowerShell
+
+## 3. Correcciones de la revisión
+
+Salen de `revisor-a11y` y `revisor-nucleo`. Se confirmaron en Chrome o con una prueba antes de agregarlas.
+
+- [x] 3.1 Escribir las pruebas del estado: dos pulsaciones seguidas y Enter mantenido con la respuesta inmediata, edición del mismo pedido a medio escribir cuando el cambio termina bien y mal, edición guardada durante un cambio que falla, dos pedidos avanzando a la vez en el mismo listado, y un solo mensaje con un 404. Verificar que fallan por el defecto y no por la prueba
+- [x] 3.2 Escribir las pruebas de la eliminación, la copia y el taller: salir y volver a la ficha durante la espera, listado después de una respuesta perdida, `closedby` durante la espera, copia fallida dos veces, dirección alcanzada y seleccionada con Tab, y regreso del primer taller después de avanzar y de eliminar. Verificar que fallan por el defecto y no por la prueba
+- [x] 3.3 Escribir las dos pruebas que faltaban: el aviso se desplaza a la vista en la ficha, y un fallo solo de la comprobación del taller no envía el cambio ni la eliminación. Verificar que pasan, y que fallan si por un momento se quita lo que comprueban
+- [x] 3.4 Ignorar las pulsaciones repetidas en `AdvanceStatus`, conservar el formulario en `EditOrderPage`, revertir solo el estado y omitir el aviso repetido en `useAdvanceStatus` (decisiones 2, 4, 5 y 11). Verificar que pasan las pruebas de 3.1
+- [x] 3.5 Vaciar los cambios en curso al cambiar el taller, y corregir `useDeleteOrder`, `DeleteOrder` y `CopyTrackingLink`, con su nueva posición (decisiones 4, 8, 9 y 10). Verificar que pasan las pruebas de 3.2
+- [x] 3.6 Agregar «Fallo» al glosario de `CLAUDE.md` y corregir los comentarios que quedaron desactualizados
+- [x] 3.7 Verificar en un navegador real, con la API: doble clic, doble toque y Enter mantenido, edición abierta durante un cambio con red lenta, tres Escape durante la eliminación, dirección completa a la vista y seleccionada con Tab a 320 píxeles, y lo que Chrome entrega a los lectores de pantalla al fallar la copia dos veces
+- [x] 3.8 Verificar que `openspec validate web-ficha-estado-optimista --strict` pasa y que `npm run build`, `typecheck`, `lint` y `test` terminan con código 0 desde la raíz en PowerShell
+
+## 4. Correcciones de la segunda revisión
+
+Salen de `revisor-nucleo` sobre el grupo 3. Se confirmaron con una prueba antes de agregarlas, salvo el Enter mantenido con un lector de pantalla, que no se pudo medir.
+
+- [x] 4.1 Escribir las pruebas del estado: la ficha se entera de que el pedido no existe antes de que responda el cambio, se vuelve a la ficha y el cambio responde antes que su consulta, y una segunda pulsación a los 600 ms. Retener el listado en la prueba de los dos pedidos que avanzan a la vez. Verificar que las nuevas fallan por el defecto, y que la corregida falla si no se corrige un listado que cambió
+- [x] 4.2 Escribir las pruebas del salto entre fichas: el aviso de la copia, el diálogo abierto y la eliminación en curso no pasan de un pedido a otro. Verificar que fallan por el defecto. Agregar la del salto entre dos ediciones, y verificar que falla si no se compara el pedido
+- [x] 4.3 No revertir un pedido que ya no existe en `useAdvanceStatus`, y decidir en `ProtectedPage` si el aviso repite lo que dice la ficha (decisiones 2 y 5). Subir el límite entre pulsaciones a 700 ms (decisión 4). Verificar que pasan las pruebas de 4.1
+- [x] 4.4 Montar de nuevo la ficha al pasar de un pedido a otro (decisión 10). Verificar que pasan las pruebas de 4.2
+- [x] 4.5 Verificar en un navegador real, con la API: pedido eliminado en otra pestaña con red lenta, salto entre fichas con «Atrás» y dos avances con 600 y 800 ms de separación
+- [x] 4.6 Verificar que `openspec validate web-ficha-estado-optimista --strict` pasa y que `npm run build`, `typecheck`, `lint` y `test` terminan con código 0 desde la raíz en PowerShell
 
 ## Workflow follow-up
 

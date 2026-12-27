@@ -2,7 +2,7 @@ import { http } from "msw";
 import { server } from "./server";
 
 // Retiene las respuestas de la API hasta llamar a la función que devuelve.
-export function hold(method: "get" | "post" | "put" | "patch", path = "/api/orders"): () => void {
+export function hold(method: "get" | "post" | "put" | "patch" | "delete", path = "/api/orders"): () => void {
   let release = (): void => undefined;
   const pending = new Promise<void>((resolve) => {
     release = resolve;

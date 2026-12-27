@@ -4,6 +4,8 @@ import { useOrder } from "../../application/use-order";
 import type { OrderFailure } from "../../domain/notice";
 import { readReturnPath } from "../../domain/return-path";
 import { AdvanceStatus } from "../organisms/advance-status";
+import { CopyTrackingLink } from "../organisms/copy-tracking-link";
+import { DeleteOrder } from "../organisms/delete-order";
 import { OrderSheet } from "../organisms/order-sheet";
 import { OrderFallback } from "../templates/order-fallback";
 import { PageLayout } from "../templates/page-layout";
@@ -24,8 +26,10 @@ export function OrderPage() {
     return <OrderFallback tabTitle={TAB_TITLE} failure={failure} returnPath={returnPath} onRetry={() => void refetch()} />;
   }
 
+  // key: al saltar en el historial a la ficha de otro pedido, React Router no desmonta la página, y se conservarían
+  // el diálogo abierto y el aviso de la copia.
   return (
-    <PageLayout title={`Pedido de ${order.customerName}`} tabTitle={TAB_TITLE} titleRef={title}>
+    <PageLayout key={order.id} title={`Pedido de ${order.customerName}`} tabTitle={TAB_TITLE} titleRef={title}>
       <AdvanceStatus order={order} onFailure={showFailure} titleRef={title} />
       <div className="order-actions">
         <Link to={`/pedidos/${order.id}/editar`} state={{ from: returnPath }} className="button button--secondary">
@@ -34,8 +38,11 @@ export function OrderPage() {
         <Link to={returnPath} className="button button--secondary">
           Volver a los pedidos
         </Link>
+        {/* El último: su aviso y su campo aparecen debajo, y Tab sigue el mismo orden que la vista. */}
+        <CopyTrackingLink trackingToken={order.trackingToken} />
       </div>
       <OrderSheet order={order} />
+      <DeleteOrder order={order} returnPath={returnPath} />
     </PageLayout>
   );
 }

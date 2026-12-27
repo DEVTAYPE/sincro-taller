@@ -180,6 +180,19 @@ describe("el formulario con los datos del pedido", () => {
   });
 });
 
+describe("salto a la edición de otro pedido", () => {
+  test("muestra los datos del otro, sin lo escrito en el primero", async () => {
+    const other = buildOrder({ customerName: "Marta Quispe", garment: "Blusa" });
+    setOrders(rosa, [ORDER, other]);
+    window.history.pushState(null, "", `/pedidos/${other.id}/editar`);
+    const { user } = await openForm();
+    await fill(user, { Prenda: "Vestido de gala" });
+    act(() => window.history.back());
+
+    await waitFor(() => expect(written()).toMatchObject({ Cliente: "Marta Quispe", Prenda: "Blusa" }));
+  });
+});
+
 describe("guardar los cambios", () => {
   test("al cambiar solo la prenda, la API recibe los demás datos como estaban", async () => {
     const updates = mockUpdates();

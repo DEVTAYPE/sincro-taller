@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Permite que un taller consulte todos los datos de un pedido en una sola pantalla y, desde ella, lo edite o vuelva al listado que estaba viendo.
+Permite que un taller consulte todos los datos de un pedido en una sola pantalla y, desde ella, avance su estado, lo edite, copie su enlace de seguimiento, lo elimine o vuelva al listado que estaba viendo.
 
 ## Requirements
 

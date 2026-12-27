@@ -65,6 +65,7 @@ Una sola traducción por término.
 | Busto, cintura, cadera, largo, cuello | `bust`, `waist`, `hips`, `length`, `neck` |
 | Pecho, hombro, manga, tiro | `chest`, `shoulder`, `sleeve`, `rise` |
 | Aviso | `notice` |
+| Fallo: un cambio que no se hizo, con el mensaje que lo explica | `failure`, `OrderFailure`, `SaveFailure` |
 | Semilla | `seed` |
 | Modo prueba: la web muestra la casilla que provoca un fallo | `VITE_TEST_MODE`, `isTestMode` |
 | Fallo simulado | `simulateFailure`, `X-Simulate-Failure`, `ALLOW_SIMULATED_FAILURE` |

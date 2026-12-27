@@ -1,6 +1,7 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
+import type { UserEvent } from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { buildOrder } from "../../testing/build-order";
 import { mockSaves } from "../../testing/mock-saves";
 import { field, fill, written } from "../../testing/order-form-fields";
@@ -115,6 +116,59 @@ describe("otro taller inicia sesión en otra pestaña", () => {
     const memory = queryClient.getQueryCache().getAll().map((query) => query.state.data);
     expect(JSON.stringify(memory)).not.toMatch(/Taller Rosa|Lucía Fernández/);
   });
+
+  test("eliminar sin haber vuelto a la pestaña no llega a la API, y el diálogo desaparece con la ficha", async () => {
+    const deletions = vi.fn();
+    server.use(http.delete("/api/orders/:id", () => deletions()));
+    const { user, queryClient } = renderApp(`/pedidos/${ORDER.id}`);
+    await findTitle("Pedido de Lucía Fernández");
+    await user.click(button("Eliminar pedido"));
+    setSession(manuel);
+    await user.click(button("Sí, eliminar"));
+
+    await expectChanged();
+    expect(deletions).not.toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    const memory = queryClient.getQueryCache().getAll().map((query) => query.state.data);
+    expect(JSON.stringify(memory)).not.toMatch(/Taller Rosa|Lucía Fernández/);
+  });
+});
+
+describe("vuelve el primer taller", () => {
+  // El cambio que no llegó a enviarse no debe dejar bloqueada la ficha.
+  async function openAndSwitch(press: (user: UserEvent) => Promise<void>) {
+    const { user } = renderApp(`/pedidos/${ORDER.id}`);
+    await findTitle("Pedido de Lucía Fernández");
+    setSession(manuel);
+    await press(user);
+    await expectChanged();
+    setSession(rosa);
+    await returnToTab();
+    await findTitle("Pedido de Lucía Fernández");
+    return user;
+  }
+
+  test("después de intentar avanzar el estado, se puede avanzar sin recargar", async () => {
+    const changes = mockSaves("patch");
+    const user = await openAndSwitch((user) => user.click(button("Pasar a En corte")));
+    await user.click(button("Pasar a En corte"));
+
+    expect(await screen.findByRole("button", { name: "Pasar a En prueba" })).toBeTruthy();
+    await waitFor(() => expect(changes).toEqual([{ status: "CUTTING" }]));
+  });
+
+  test("después de intentar eliminar el pedido, se puede eliminar sin recargar", async () => {
+    const user = await openAndSwitch(async (user) => {
+      await user.click(button("Eliminar pedido"));
+      await user.click(button("Sí, eliminar"));
+    });
+    await user.click(button("Eliminar pedido"));
+    expect(screen.queryByText("Eliminando…")).toBeNull();
+    await user.click(button("Sí, eliminar"));
+
+    await findTitle("Pedidos");
+    expect(screen.getByText("Pedido eliminado")).toBeTruthy();
+  });
 });
 
 describe("el mismo taller", () => {
@@ -145,6 +199,30 @@ describe("no se pudo comprobar el taller", () => {
     expect(written()).toEqual(COMPLETE);
     expect(document.activeElement).toBe(field("Prenda"));
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  test.each<[string, string, (user: UserEvent) => Promise<void>, string]>([
+    ["cambiar el estado", "PATCH", (user) => user.click(button("Pasar a En corte")), "No pudimos pasar el pedido de Lucía Fernández a En corte."],
+    [
+      "eliminar",
+      "DELETE",
+      async (user) => {
+        await user.click(button("Eliminar pedido"));
+        await user.click(button("Sí, eliminar"));
+      },
+      "No pudimos eliminar el pedido.",
+    ],
+  ])("al %s muestra el motivo, sin enviarlo", async (_case, method, press, failure) => {
+    const sent = vi.fn();
+    server.use(http.all("/api/orders/*", ({ request }) => void (request.method === method && sent())));
+    const { user } = renderApp(`/pedidos/${ORDER.id}`);
+    await findTitle("Pedido de Lucía Fernández");
+    // Solo falla la comprobación: el resto de la API responde.
+    server.use(http.get("/api/auth/me", () => HttpResponse.error()));
+    await press(user);
+
+    expect(await screen.findByText(`${failure} ${NO_CONNECTION}`)).toBeTruthy();
+    expect(sent).not.toHaveBeenCalled();
   });
 
   test.each([

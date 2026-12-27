@@ -8,7 +8,7 @@ import {
   type OrderStatus,
 } from "@sincro/schemas";
 import { toSearchParams } from "../domain/order-query";
-import { request } from "./api-client";
+import { request, send } from "./api-client";
 
 export function searchOrders(query: OrderQuery, signal: AbortSignal): Promise<OrderListResponse> {
   return request(orderListResponseSchema, `/api/orders?${toSearchParams(query)}`, { signal });
@@ -35,6 +35,10 @@ export function updateOrder(id: string, order: OrderInput): Promise<OrderRespons
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(order),
   });
+}
+
+export async function deleteOrder(id: string): Promise<void> {
+  await send(orderPath(id), { method: "DELETE" });
 }
 
 // "status" es el estado de destino: repetir la petición no salta un estado.

@@ -1,5 +1,5 @@
 import type { OrderResponse } from "@sincro/schemas";
-import { act, screen, waitFor } from "@testing-library/react";
+import { act, createEvent, fireEvent, screen, waitFor } from "@testing-library/react";
 import type { UserEvent } from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, test, vi } from "vitest";
@@ -28,6 +28,20 @@ const goBackToList = (user: UserEvent) => user.click(link("Volver a los pedidos"
 
 const advance = () => screen.getByRole("button", { name: /^Pasar a / });
 const queryAdvance = () => screen.queryByRole("button", { name: /^Pasar a / });
+// Pulsa el botón en un instante elegido, en milisegundos: así la prueba no depende de lo que tarde el equipo.
+function pressAt(instant: number): void {
+  const click = createEvent.click(advance());
+  Object.defineProperty(click, "timeStamp", { value: instant });
+  fireEvent(advance(), click);
+}
+
+// Como quien lee el botón antes de pulsarlo otra vez, sin esperar de verdad.
+let lastInstant = Date.now();
+function pressLater(): void {
+  lastInstant += 1_000_000;
+  pressAt(lastInstant);
+}
+
 const isLocked = () => advance().getAttribute("aria-disabled") === "true";
 
 // Lo que se lee en la ficha o, con un solo pedido, en el listado.
@@ -112,10 +126,10 @@ describe("avance al estado siguiente", () => {
   });
 
   test("recorre el ciclo completo hasta entregarlo", async () => {
-    const { user } = await openOrder();
+    await openOrder();
     for (const label of ["En corte", "En prueba", "Listo", "Entregado"]) {
       expect(advance().textContent).toBe(`Pasar a ${label}`);
-      await user.click(advance());
+      pressLater();
       await waitForStatus(label);
       if (label !== "Entregado") await waitForUnlock();
     }
@@ -162,9 +176,10 @@ describe("el cambio falla", () => {
     await waitForFailure(FAILURE);
     await waitForUnlock();
     const release = hold("patch", STATUS_PATH);
-    await user.click(advance());
+    pressLater();
 
     expect(failures()).toEqual([]);
+    await waitForStatus("En corte");
     release();
     await waitForUnlock();
     expect(readSheet()).toMatchObject({ Estado: "En corte" });
@@ -173,10 +188,10 @@ describe("el cambio falla", () => {
 
   test("el mismo fallo dos veces se anuncia dos veces", async () => {
     mockSaves("patch", () => errorResponse(500, UNEXPECTED), () => errorResponse(500, UNEXPECTED));
-    const { user } = await openOrder();
+    await openOrder();
     const announcements = recordAnnouncements();
     for (const times of [1, 2]) {
-      await user.click(advance());
+      pressLater();
       await waitFor(() => expect(announcements.filter((text) => text === FAILURE)).toHaveLength(times));
       await waitForUnlock();
     }
@@ -197,6 +212,41 @@ describe("el cambio falla", () => {
     await waitForUnlock();
     expect(readSheet()).toMatchObject({ Estado: "En corte" });
     expect(failures()).toEqual([]);
+  });
+
+  test("lleva el aviso a la vista, que puede estar más arriba que el botón", async () => {
+    failOnce();
+    const { user } = await openOrder();
+    const scrolled: (string | null)[] = [];
+    const scroll = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (this: Element) {
+      scrolled.push(this.textContent);
+    });
+    await user.click(advance());
+
+    await waitForFailure(FAILURE);
+    expect(scrolled).toEqual([FAILURE]);
+    scroll.mockRestore();
+  });
+
+  test("una edición guardada durante el cambio no se pierde al volver al estado anterior", async () => {
+    failOnce();
+    const release = hold("patch", STATUS_PATH);
+    const { user } = await openOrder();
+    await user.click(advance());
+    await user.click(link("Editar pedido"));
+    await findTitle("Editar pedido");
+    await fill(user, { Prenda: "Vestido de gala" });
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    await findSheet();
+    // Con la consulta retenida, lo que muestre la ficha solo puede venir de la memoria.
+    await waitFor(() => expect(readSheet()).toMatchObject({ Prenda: "Vestido de gala" }));
+    const releaseOrder = hold("get", ORDER_PATH);
+    release();
+
+    await act(() => delay(50));
+    expect(readSheet()).toMatchObject({ Estado: "Pendiente", Prenda: "Vestido de gala" });
+    releaseOrder();
+    await waitForFailure(FAILURE);
   });
 
   test("con la sesión vencida pide iniciarla, y vuelve a la ficha con el estado real y sin aviso", async () => {
@@ -245,7 +295,7 @@ describe("el pedido ya había cambiado", () => {
     );
     await waitForUnlock();
 
-    await user.click(advance());
+    pressLater();
     await waitForFailure("El pedido de Lucía Fernández ya había cambiado. Su estado actual es En prueba");
   });
 
@@ -257,6 +307,47 @@ describe("el pedido ya había cambiado", () => {
     const title = await findTitle("No encontramos el pedido");
     expect(document.activeElement).toBe(title);
     expect(link("Volver a los pedidos")).toBeTruthy();
+    // El título ya lo dice: el aviso lo repetiría.
+    await act(() => delay(50));
+    expect(failures()).toEqual([]);
+  });
+
+  test("si la ficha ya decía que no existe, el cambio que falla después no la trae de vuelta ni agrega un aviso", async () => {
+    const release = hold("patch", STATUS_PATH);
+    const { user } = await openOrder();
+    await user.click(advance());
+    setOrders(rosa, []);
+    await returnToTab();
+    await findTitle("No encontramos el pedido");
+    // Con la consulta retenida, una ficha que reaparece se queda a la vista.
+    const releaseOrder = hold("get", ORDER_PATH);
+    release();
+    await act(() => delay(50));
+    expect(document.body.textContent).not.toContain("Lucía Fernández");
+    releaseOrder();
+
+    await act(() => delay(50));
+    expect(screen.getByRole("heading", { level: 1, name: "No encontramos el pedido" })).toBeTruthy();
+    expect(failures()).toEqual([]);
+  });
+
+  test("si se salió de la ficha y se volvió antes de la respuesta, tampoco agrega un aviso", async () => {
+    const release = hold("patch", STATUS_PATH);
+    const { user } = await openOrder({}, "/pedidos");
+    hold("get");
+    await user.click(advance());
+    await goBackToList(user);
+    setOrders(rosa, []);
+    const releaseOrder = hold("get", ORDER_PATH);
+    await user.click(await screen.findByRole("link", { name: "Lucía Fernández" }));
+    await findSheet();
+    release();
+    await act(() => delay(50));
+    releaseOrder();
+
+    await findTitle("No encontramos el pedido");
+    await act(() => delay(50));
+    expect(failures()).toEqual([]);
   });
 });
 
@@ -289,6 +380,37 @@ describe("un cambio a la vez", () => {
     expect(changes).toEqual([{ status: "CUTTING" }]);
     expect(readSheet()).toMatchObject({ Estado: "En corte" });
     expect(failures()).toEqual([]);
+  });
+
+  // La API responde antes de la segunda pulsación, y el botón ya ofrece el estado siguiente.
+  test("dos pulsaciones seguidas cuentan como una, aunque la API ya haya respondido", async () => {
+    const changes = mockSaves("patch");
+    await openOrder();
+    pressAt(1000);
+    // El bloqueo tarda un instante en verse: sin esperar la petición, parecería que ya terminó.
+    await waitFor(() => expect(changes).toHaveLength(1));
+    await waitForUnlock();
+    // Windows repite una tecla mantenida a los 500 ms, y un lector de pantalla puede entregarla como otro clic.
+    pressAt(1600);
+    // Se cuenta desde la última: a quien le tiembla la mano puede pulsar muchas veces.
+    pressAt(2200);
+    await act(() => delay(50));
+    expect(changes).toEqual([{ status: "CUTTING" }]);
+    expect(readSheet()).toMatchObject({ Estado: "En corte" });
+
+    pressAt(2900);
+    await waitForStatus("En prueba");
+    await waitForUnlock();
+    expect(changes).toEqual([{ status: "CUTTING" }, { status: "FITTING" }]);
+  });
+
+  test("al mantener Enter, el navegador no repite el clic", async () => {
+    await openOrder();
+
+    expect(fireEvent.keyDown(advance(), { key: "Enter", repeat: true })).toBe(false);
+    expect(fireEvent.keyDown(advance(), { key: "Enter" })).toBe(true);
+    // Tab también se repite, y debe seguir moviendo el foco.
+    expect(fireEvent.keyDown(advance(), { key: "Tab", repeat: true })).toBe(true);
   });
 
   test("mientras espera, el botón conserva el foco", async () => {
@@ -405,6 +527,42 @@ describe("el listado al volver", () => {
     expect(readSheet()).toMatchObject({ Cliente: "Lucía Fernández", Estado: "Pendiente" });
   });
 
+  test("si fallan los cambios de un pedido, no se pierde el de otro que avanzó mientras tanto", async () => {
+    const { user, order } = await openOrder({}, "/pedidos");
+    const other = buildOrder({ customerName: "Marta Quispe" });
+    setOrders(rosa, [order, other]);
+    await goBackToList(user);
+    await screen.findByRole("link", { name: "Marta Quispe" });
+    let fail = (): void => undefined;
+    const failed = new Promise<void>((resolve) => {
+      fail = resolve;
+    });
+    server.use(
+      http.patch(STATUS_PATH, async ({ params }) => {
+        if (params.id !== order.id) return undefined;
+        await failed;
+        return errorResponse(500, UNEXPECTED);
+      }),
+    );
+    // Con la respuesta retenida, lo que muestre el listado solo puede venir de la memoria.
+    hold("get");
+    await user.click(link("Lucía Fernández"));
+    await findSheet();
+    await user.click(advance());
+    await goBackToList(user);
+    await user.click(await screen.findByRole("link", { name: "Marta Quispe" }));
+    await findTitle("Pedido de Marta Quispe");
+    await user.click(advance());
+    await waitForUnlock();
+    await goBackToList(user);
+    await findTitle("Pedidos");
+    fail();
+
+    await waitForFailure(FAILURE);
+    const statuses = [...document.querySelectorAll(".order-list .status")].map(({ textContent }) => textContent);
+    expect(statuses).toEqual(["Pendiente", "En corte"]);
+  });
+
   test("con el cambio todavía en curso, termina con el estado de la API", async () => {
     const release = hold("patch", STATUS_PATH);
     const { user } = await openOrder({}, "/pedidos");
@@ -465,6 +623,48 @@ describe("el fallo llega después de salir de la ficha", () => {
     expect(document.activeElement).toBe(field("Cliente"));
     expect(scroll).not.toHaveBeenCalled();
     scroll.mockRestore();
+  });
+
+  // La edición usa la misma consulta que la ficha, y el cambio la repite al terminar.
+  test.each<[string, (() => Response)[], number, string[]]>([
+    ["sale bien", [], 200, []],
+    ["falla", [() => errorResponse(500, UNEXPECTED)], 200, [FAILURE]],
+    ["falla y tampoco se puede consultar el pedido", [() => errorResponse(500, UNEXPECTED)], 500, [FAILURE]],
+  ])("si el cambio %s con la edición del pedido a medio escribir, lo escrito y el foco se conservan", async (_case, responses, orderStatus, notices) => {
+    const saves = mockSaves("put");
+    mockSaves("patch", ...responses);
+    const release = hold("patch", STATUS_PATH);
+    const { user } = await openOrder();
+    await user.click(advance());
+    await user.click(link("Editar pedido"));
+    await findTitle("Editar pedido");
+    await fill(user, { Prenda: "Vestido de gala" });
+    const input = field("Prenda");
+    // Con una respuesta inmediata, React no llega a mostrar la espera, y la prueba no la vería.
+    if (orderStatus === 500) server.use(http.get(ORDER_PATH, () => errorResponse(500, UNEXPECTED)));
+    const releaseOrder = hold("get", ORDER_PATH);
+    release();
+    await act(() => delay(50));
+    expect(document.contains(input)).toBe(true);
+    releaseOrder();
+
+    await waitFor(() => expect(failures()).toEqual(notices));
+    expect(document.activeElement).toBe(input);
+    expect(input.value).toBe("Vestido de gala");
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    await waitFor(() => expect(saves).toMatchObject([{ garment: "Vestido de gala" }]));
+  });
+
+  test("si el pedido ya no existe, el aviso lo dice en la página que esté abierta", async () => {
+    const release = hold("patch", STATUS_PATH);
+    const { user } = await openOrder({}, "/pedidos");
+    await user.click(advance());
+    await goBackToList(user);
+    await findTitle("Pedidos");
+    setOrders(rosa, []);
+    release();
+
+    await waitForFailure("No pudimos pasar el pedido de Lucía Fernández a En corte. No encontramos el pedido");
   });
 
   test("el aviso desaparece al ir a otra página, y no con un filtro del listado", async () => {
@@ -532,9 +732,9 @@ describe("casilla para simular un fallo", () => {
 
     expect(checkbox().checked).toBe(true);
     await user.click(checkbox());
-    await user.click(advance());
+    pressLater();
+    await waitForStatus("En corte");
     await waitForUnlock();
-    expect(readSheet()).toMatchObject({ Estado: "En corte" });
     expect(headers).toEqual(["1", null]);
   });
 
