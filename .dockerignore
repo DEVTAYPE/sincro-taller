@@ -1,0 +1,12 @@
+# Lo que hay en esta computadora y no debe llegar a las imágenes. Los "**/" importan: sin ellos
+# solo se excluye la raíz, y apps/api/.env entraría.
+
+# Secretos y configuración local. Dentro de Docker, los valores salen de docker-compose.yml.
+**/.env
+
+# Se instalan y se compilan dentro de la imagen. Los de Windows no sirven en Linux.
+**/node_modules
+**/dist
+apps/api/src/infrastructure/database/generated
+
+.git

@@ -1,3 +1,12 @@
+# "docker compose up" levanta la aplicación completa en http://localhost:8080.
+# "docker compose up -d db" levanta solo la base de datos, para desarrollar con "npm run dev".
+#
+# Las contraseñas y los secretos de este archivo son públicos: sirven para una demostración en tu
+# computadora y NO son aptos para producción. Van escritos aquí, sin leer ningún .env, para que
+# el resultado sea el mismo en cualquier computadora.
+#
+# Los puertos se publican solo en 127.0.0.1: sin esa dirección, otra máquina de la red podría
+# entrar con esas contraseñas.
 services:
   db:
     image: postgres:17-alpine
@@ -6,14 +15,60 @@ services:
       POSTGRES_PASSWORD: sincro
       POSTGRES_DB: sincro_taller
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U sincro -d sincro_taller"]
+      # Con -h pregunta por la red. La primera vez, PostgreSQL se prepara con un servidor temporal que
+      # solo atiende por socket: sin -h respondería «listo» antes de aceptar a la API.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U sincro -d sincro_taller"]
       interval: 5s
       timeout: 3s
       retries: 10
+      # Los fallos durante este tiempo no cuentan: la primera vez, un equipo lento tarda en crear la base.
+      start_period: 60s
+
+  # En cada arranque aplica las migraciones pendientes y crea los datos de ejemplo que falten.
+  # No publica su puerto: se llega a ella a través de la web, en /api/.
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      # "db" y no "localhost", que aquí es el propio contenedor.
+      DATABASE_URL: postgresql://sincro:sincro@db:5432/sincro_taller
+      # Fijo: si cambiara en cada arranque, cerraría las sesiones. En producción, uno propio y privado.
+      SESSION_SECRET: secreto-publico-de-demostracion-no-usar-en-produccion
+      # La demostración va por HTTP. En producción, con HTTPS, debe ser "true".
+      COOKIE_SECURE: "false"
+      # Junto con VITE_TEST_MODE, permite ver cómo se revierte un cambio de estado. En producción, "false".
+      ALLOW_SIMULATED_FAILURE: "true"
+      # La semilla calcula las entregas con el día local. En UTC, de noche quedarían un día después.
+      TZ: America/Lima
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # El servidor es el último paso: si responde, las migraciones y la semilla ya terminaron.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      # Los fallos durante este tiempo no cuentan: todavía puede estar migrando.
+      start_period: 60s
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        # Muestra la casilla «Simular fallo del servidor». En producción, "false".
+        VITE_TEST_MODE: "true"
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
 
 volumes:
   db_data:

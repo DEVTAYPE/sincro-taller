@@ -40,8 +40,8 @@ técnico: núcleo completo en una función pequeña antes que muchas pantallas.
   traducir: `/pedidos?status=&q=&page=`.
 - Archivos y carpetas van en minúsculas y con guiones, también los componentes:
   `health-page.tsx` exporta `HealthPage`. Se aceptan sufijos con punto (`.test.ts`, `.config.ts`).
-- Excepciones: `CLAUDE.md`, `IA-LOG.md`, los hooks y agentes de `.claude/`, el código generado
-  y las carpetas de migraciones, cuyo nombre pone Prisma.
+- Excepciones: `CLAUDE.md`, `IA-LOG.md`, `Dockerfile`, los hooks y agentes de `.claude/`, el código
+  generado y las carpetas de migraciones, cuyo nombre pone Prisma.
 - ESLint vigila los nombres de archivo y los imports entre capas. El idioma no lo distingue:
   se revisa en el diff con el glosario.
 
