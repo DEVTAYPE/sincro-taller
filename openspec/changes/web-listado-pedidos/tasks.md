@@ -21,15 +21,15 @@ En cada grupo las pruebas se escriben primero, y se comprueba que fallan por lo 
 
 ## 2. Listado y URL
 
-- [ ] 2.1 Escribir las pruebas de `domain/`: `readOrderQuery` (válidos, ausentes, inválidos, repetidos y uno inválido junto a otro válido), `toSearchParams` sin valores predeterminados, textos de los cinco estados, dinero, fecha con el proceso en Lima y en Kiritimati, y cada fila de la tabla de la decisión 10. Verificar que fallan porque las funciones no existen
-- [ ] 2.2 Implementar `order-query.ts`, `order-status.ts`, `format.ts` y `order-list-view.ts`. Verificar que pasan las pruebas de 2.1
-- [ ] 2.3 Escribir las pruebas del listado: datos visibles de un pedido, enlace con filtros, parámetros inválidos, carga, error con «Reintentar» y los mismos filtros, respuesta que no cumple el contrato, «Aún no hay pedidos», «Ningún pedido coincide con estos filtros», quitar filtros sin mostrar un vacío falso y página fuera de rango. Verificar que fallan porque el listado no existe
-- [ ] 2.4 Escribir las pruebas de navegación: cambiar de estado y de página crea historial, el estado vuelve a la página 1 y conserva `q`, primera y última página, «Atrás» y «Adelante» con sus resultados y filtro marcado, y foco en el título de los resultados después de paginar y de reintentar. Verificar que fallan porque los controles no existen
-- [ ] 2.5 Escribir las pruebas de sesión que necesitan datos: un 401 del listado lleva a `/login` y al entrar vuelve al filtro elegido, y un segundo taller no ve pedidos del primero, tanto si cerró sesión como si venció. Verificar que fallan porque el listado no pide datos
-- [ ] 2.6 Implementar `orders-api.ts` y `useSearchOrders` con la clave completa y `keepPreviousData`, sin `signal` todavía: llega con su prueba en el grupo 3. Verificar que `typecheck` y `lint` pasan
-- [ ] 2.7 Implementar `EmptyState`, `StatusFilter`, `Pagination`, `OrderList` y `OrdersPage`, con la región de avisos permanente (decisiones 9 a 12). Verificar que pasan las pruebas de 2.3 a 2.5, y que la del segundo taller falla si por un momento se quita la limpieza de `useLogin`
-- [ ] 2.8 Agregar los estilos del listado. Verificar en un navegador real con Taller Rosa: los 15 pedidos en dos páginas, filtros, recarga, enlace en otra pestaña, «Atrás», API apagada con «Reintentar», teclado, 320 píxeles y pantalla ancha
-- [ ] 2.9 Verificar que `npm run build`, `typecheck`, `lint` y `test` terminan con código 0 desde la raíz en PowerShell
+- [x] 2.1 Escribir las pruebas de `domain/`: `readOrderQuery` (válidos, ausentes, inválidos, repetidos y uno inválido junto a otro válido), `toSearchParams` sin valores predeterminados, textos de los cinco estados, dinero, fecha con el proceso en Lima y en Kiritimati, y cada fila de la tabla de la decisión 10. Verificar que fallan porque las funciones no existen
+- [x] 2.2 Implementar `order-query.ts`, `order-status.ts`, `format.ts` y `order-list-view.ts`. Verificar que pasan las pruebas de 2.1
+- [x] 2.3 Escribir las pruebas del listado: datos visibles de un pedido, enlace con filtros, parámetros inválidos, carga, error con «Reintentar» y los mismos filtros, respuesta que no cumple el contrato, «Aún no hay pedidos», «Ningún pedido coincide con estos filtros», quitar filtros sin mostrar un vacío falso y página fuera de rango. Verificar que fallan porque el listado no existe
+- [x] 2.4 Escribir las pruebas de navegación: cambiar de estado y de página crea historial, el estado vuelve a la página 1 y conserva `q`, primera y última página, «Atrás» y «Adelante» con sus resultados y filtro marcado, y foco en el título de los resultados después de paginar y de reintentar. Verificar que fallan porque los controles no existen
+- [x] 2.5 Escribir las pruebas de sesión que necesitan datos: un 401 del listado lleva a `/login` y al entrar vuelve al filtro elegido, y un segundo taller no ve pedidos del primero, tanto si cerró sesión como si venció. Verificar que fallan porque el listado no pide datos
+- [x] 2.6 Implementar `orders-api.ts` y `useSearchOrders` con la clave completa y `keepPreviousData`, sin `signal` todavía: llega con su prueba en el grupo 3. Verificar que `typecheck` y `lint` pasan
+- [x] 2.7 Implementar `EmptyState`, `StatusFilter`, `Pagination`, `OrderList` y `OrdersPage`, con la región de avisos permanente (decisiones 9 a 12). Verificar que pasan las pruebas de 2.3 a 2.5, y que la del segundo taller falla si por un momento se quita la limpieza de `useLogin`
+- [x] 2.8 Agregar los estilos del listado. Verificar en un navegador real con Taller Rosa: los 15 pedidos en dos páginas, filtros, recarga, enlace en otra pestaña, «Atrás», API apagada con «Reintentar», teclado, 320 píxeles y pantalla ancha
+- [x] 2.9 Verificar que `npm run build`, `typecheck`, `lint` y `test` terminan con código 0 desde la raíz en PowerShell
 
 ## 3. Búsqueda
 

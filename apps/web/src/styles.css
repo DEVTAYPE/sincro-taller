@@ -5,6 +5,7 @@
   --color-cloth: #2a3f86;
   --color-cloth-dark: #1f2f66;
   --color-chalk: #edf1f6;
+  --color-chalk-dark: #d5dce7;
   --color-surface: #ffffff;
   --color-tape: #f4c430;
   --color-border: #737d97;
@@ -85,8 +86,9 @@ a {
   line-height: 1.15;
 }
 
-/* Recibe el foco al abrir la página, pero no es un control: una marca basta para ubicarse. */
-.page-title:focus-visible {
+/* Reciben el foco desde el código, pero no son controles: una marca basta para ubicarse. */
+.page-title:focus-visible,
+.results__title:focus-visible {
   outline: none;
   text-decoration: underline 0.25rem var(--color-tape);
   text-underline-offset: 0.25em;
@@ -94,13 +96,18 @@ a {
 
 /* Botón */
 
+/* También la usan los enlaces que cambian de página o quitan los filtros. */
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: var(--control-height);
   padding: var(--space-2) var(--space-6);
   border: 0.125rem solid var(--color-cloth);
   border-radius: var(--radius);
   font: inherit;
   font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -175,7 +182,8 @@ a {
   color: var(--color-muted);
 }
 
-.error-state {
+.error-state,
+.empty-state {
   display: grid;
   justify-items: start;
   gap: var(--space-4);
@@ -211,4 +219,183 @@ a {
   gap: var(--space-6);
   width: 100%;
   max-width: 24rem;
+}
+
+/* Filtro por estado */
+
+.status-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.status-filter__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 0.125rem solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.status-filter__link:hover {
+  border-color: var(--color-cloth);
+}
+
+/* El subrayado lo distingue sin color, también en el modo de contraste alto de Windows. */
+.status-filter__link[aria-current="true"] {
+  border-color: var(--color-cloth);
+  background: var(--color-cloth);
+  color: var(--color-surface);
+  text-decoration: underline;
+}
+
+/* Resultados */
+
+.results {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+/* Durante un error queda vacía, pero debe seguir en la página: display: none la quitaría para los
+   lectores de pantalla. Así solo deja de ocupar una fila. */
+.results > [role="status"]:empty {
+  position: absolute;
+}
+
+.results__title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.order-list {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0.0625rem solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  list-style: none;
+}
+
+/* Espera un momento antes de atenuarse: una respuesta rápida no hace parpadear la lista. Con menos
+   opacidad, los nombres de los datos bajarían del contraste mínimo. */
+.order-list[aria-busy="true"] {
+  opacity: 0.85;
+  transition: opacity 0s 0.2s;
+}
+
+.order-list > li + li {
+  border-top: 0.0625rem solid var(--color-chalk-dark);
+}
+
+/* En celular, cada dato va en su línea, junto a su nombre. */
+.order {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+}
+
+.order > div {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.order dt {
+  color: var(--color-muted);
+}
+
+.order dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.order__customer {
+  font-weight: 600;
+}
+
+.order__balance {
+  font-variant-numeric: tabular-nums;
+}
+
+/* En pantallas anchas, los mismos datos forman columnas. */
+@media (min-width: 48rem) {
+  .order {
+    grid-template-columns: 3fr 3fr 2fr 2fr 2fr;
+    gap: var(--space-4);
+  }
+
+  .order > div {
+    display: block;
+  }
+
+  .order > div:last-child {
+    text-align: right;
+  }
+
+  /* El nombre de cada dato se ve solo arriba, como un encabezado. En los demás pedidos sigue
+     disponible para los lectores de pantalla: con display: none no lo estaría. */
+  .order-list > li:not(:first-child) dt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* El texto dice el estado; el color solo acompaña. */
+.status {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.status::before {
+  content: "";
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--status-color);
+}
+
+.status--pending {
+  --status-color: #737d97;
+}
+
+.status--cutting {
+  --status-color: #f4c430;
+}
+
+.status--fitting {
+  --status-color: #c2571a;
+}
+
+.status--ready {
+  --status-color: #2e7d4f;
+}
+
+.status--delivered {
+  --status-color: #2a3f86;
+}
+
+/* Páginas */
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
 }
