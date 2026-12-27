@@ -4,6 +4,8 @@ import { RouterProvider } from "react-router/dom";
 import { ErrorPage } from "./ui/pages/error-page";
 import { HealthPage } from "./ui/pages/health-page";
 import { LoginPage } from "./ui/pages/login-page";
+import { NewOrderPage } from "./ui/pages/new-order-page";
+import { OrderPage } from "./ui/pages/order-page";
 import { OrdersPage } from "./ui/pages/orders-page";
 import { ProtectedPage } from "./ui/pages/protected-page";
 
@@ -18,7 +20,14 @@ export function createAppRouter(): AppRouter {
         { path: "/", element: <Navigate to="/pedidos" replace /> },
         { path: "/login", element: <LoginPage /> },
         { path: "/salud", element: <HealthPage /> },
-        { element: <ProtectedPage />, children: [{ path: "/pedidos", element: <OrdersPage /> }] },
+        {
+          element: <ProtectedPage />,
+          children: [
+            { path: "/pedidos", element: <OrdersPage /> },
+            { path: "/pedidos/nuevo", element: <NewOrderPage /> },
+            { path: "/pedidos/:id", element: <OrderPage /> },
+          ],
+        },
       ],
     },
   ]);

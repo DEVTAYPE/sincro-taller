@@ -219,6 +219,16 @@ describe("listado vacío", () => {
     expect(screen.queryByRole("list", { name: "Pedidos" })).toBeNull();
   });
 
+  test("un taller sin pedidos puede registrar el primero", async () => {
+    const { user } = renderApp("/pedidos");
+    await findStatus(NO_ORDERS);
+    await user.click(link("Nuevo pedido"));
+
+    const title = await screen.findByRole("heading", { level: 1, name: "Nuevo pedido" });
+    expect(document.activeElement).toBe(title);
+    expect(currentUrl()).toBe("/pedidos/nuevo");
+  });
+
   test("sin coincidencias ofrece quitar los filtros", async () => {
     setOrders(rosa, buildOrders(2));
     const { user } = renderApp("/pedidos?status=READY&q=zzz");

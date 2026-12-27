@@ -8,7 +8,8 @@ const orderStatusSchema = z.enum(ORDER_STATUSES, "Elige un estado válido");
 
 export type OrderStatus = z.infer<typeof orderStatusSchema>;
 
-const MEASUREMENTS = ["bust", "waist", "hips", "length", "neck", "chest", "shoulder", "sleeve", "rise"] as const;
+// En el orden en que se muestran.
+export const MEASUREMENTS = ["bust", "waist", "hips", "length", "neck", "chest", "shoulder", "sleeve", "rise"] as const;
 const MEASUREMENT_RANGE = "Ingresa una medida entre 1 y 300 cm";
 
 // En centímetros. Cada prenda pide medidas distintas: ninguna es obligatoria, pero una clave

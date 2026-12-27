@@ -1,6 +1,8 @@
 import {
   loginSchema,
   orderQuerySchema,
+  orderSchema,
+  solesToCents,
   type ErrorResponse,
   type OrderListResponse,
   type OrderResponse,
@@ -8,6 +10,7 @@ import {
 } from "@sincro/schemas";
 import { http, HttpResponse, type DefaultBodyType, type PathParams } from "msw";
 import { setupServer } from "msw/node";
+import { buildOrder } from "./build-order";
 
 export const rosa: SessionUser = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -41,8 +44,8 @@ export function resetData(): void {
   orders.clear();
 }
 
-export function errorResponse(status: number, message: string) {
-  return HttpResponse.json<ErrorResponse>({ message, errors: {} }, { status });
+export function errorResponse(status: number, message: string, errors: ErrorResponse["errors"] = {}) {
+  return HttpResponse.json<ErrorResponse>({ message, errors }, { status });
 }
 
 // La única pieza falsa de las pruebas es la red. Recuerda la sesión y los pedidos de cada taller,
@@ -77,5 +80,15 @@ export const server = setupServer(
       page,
       totalPages: Math.ceil(matches.length / PAGE_SIZE),
     });
+  }),
+
+  http.post<PathParams, DefaultBodyType, OrderResponse | ErrorResponse>("/api/orders", async ({ request }) => {
+    if (!session) return errorResponse(401, "Debes iniciar sesión");
+    const { total, deposit, ...fields } = orderSchema.parse(await request.json());
+    const totalCents = solesToCents(total);
+    const depositCents = solesToCents(deposit);
+    const order = buildOrder({ ...fields, totalCents, depositCents, balanceCents: totalCents - depositCents });
+    setOrders(session, [...(orders.get(session.id) ?? []), order]);
+    return HttpResponse.json(order, { status: 201 });
   }),
 );

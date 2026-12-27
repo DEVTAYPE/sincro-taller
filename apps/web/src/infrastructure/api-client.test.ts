@@ -38,6 +38,31 @@ describe("request", () => {
     expect(error).toMatchObject({ status, message: UNEXPECTED });
   });
 
+  test("conserva el cuerpo de un error de la API, con sus errores por campo", async () => {
+    const body = { message: "Revisa los datos ingresados", errors: { customerPhone: "Ingresa un teléfono válido" } };
+    server.use(http.get("/api/health", () => HttpResponse.json(body, { status: 400 })));
+
+    const error = await requestHealth().catch((reason: unknown) => reason);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 400, message: "Revisa los datos ingresados", body });
+  });
+
+  // Sin cuerpo no se sabe qué hizo la API con la petición. De esa diferencia depende el aviso que
+  // evita crear dos veces un pedido.
+  test.each([
+    ["se cortó la conexión", () => HttpResponse.error()],
+    ["contestó un proxy", () => new HttpResponse(null, { status: 502 })],
+    ["el error tiene otra forma", () => HttpResponse.json({ error: "Internal Server Error" }, { status: 500 })],
+    ["un 201 llegó a medias", () => new HttpResponse('{"status": "o', { status: 201 })],
+    ["un 200 no cumple el contrato", () => HttpResponse.json({ status: "otro" })],
+  ])("no tiene cuerpo si %s", async (_case, respond) => {
+    server.use(http.get("/api/health", respond));
+
+    const error = await requestHealth().catch((reason: unknown) => reason);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ body: undefined });
+  });
+
   test("avisa si no hay conexión", async () => {
     server.use(http.get("/api/health", () => HttpResponse.error()));
 

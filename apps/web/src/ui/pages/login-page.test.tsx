@@ -1,6 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import { delay, http, HttpResponse } from "msw";
 import { describe, expect, test, vi } from "vitest";
+import { errorOf } from "../../testing/error-of";
 import { goOffline } from "../../testing/go-offline";
 import { logIn } from "../../testing/log-in";
 import { currentUrl, renderApp } from "../../testing/render-app";
@@ -10,13 +11,6 @@ import { errorResponse, PASSWORD, rosa, server } from "../../testing/server";
 const email = () => screen.getByLabelText<HTMLInputElement>("Correo");
 const password = () => screen.getByLabelText<HTMLInputElement>("Contraseña");
 const submit = () => screen.getByRole("button", { name: "Ingresar" });
-
-// El mensaje que un lector de pantalla lee junto al campo.
-function errorOf(field: HTMLElement): string | null {
-  const id = field.getAttribute("aria-describedby");
-  if (field.getAttribute("aria-invalid") !== "true" || !id) return null;
-  return document.getElementById(id)?.textContent ?? null;
-}
 
 async function openLogin() {
   const app = renderApp("/login");

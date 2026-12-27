@@ -1,17 +1,25 @@
-import { errorResponseSchema, type Schema } from "@sincro/schemas";
+import { errorResponseSchema, type ErrorResponse, type Schema } from "@sincro/schemas";
 
 const UNEXPECTED = "Ocurrió un error inesperado. Inténtalo de nuevo";
 const NO_CONNECTION = "No pudimos conectar con el servicio. Inténtalo de nuevo más tarde";
+
+interface ApiErrorOptions extends ErrorOptions {
+  body?: ErrorResponse;
+}
 
 // Su mensaje siempre está en español y sin detalles técnicos: la interfaz puede mostrarlo tal
 // cual. Sin conexión no hay respuesta, y "status" es 0.
 export class ApiError extends Error {
   readonly status: number;
+  // El error tal como lo envió la API. Falta si no llegó una respuesta suya que se pueda leer: se
+  // cortó la conexión o contestó un proxy. En ese caso no se sabe si la API hizo lo pedido.
+  readonly body: ErrorResponse | undefined;
 
-  constructor(status: number, message: string, options?: ErrorOptions) {
+  constructor(status: number, message: string, { body, ...options }: ApiErrorOptions = {}) {
     super(message, options);
     this.name = "ApiError";
     this.status = status;
+    this.body = body;
   }
 }
 
@@ -38,8 +46,8 @@ export async function send(path: string, init?: RequestInit): Promise<Response> 
 
   // fetch solo falla por problemas de red: un 500 hay que convertirlo en error.
   if (!response.ok) {
-    const body = errorResponseSchema.safeParse(await readJson(response, init?.signal));
-    throw new ApiError(response.status, body.success ? body.data.message : UNEXPECTED);
+    const { data: body } = errorResponseSchema.safeParse(await readJson(response, init?.signal));
+    throw new ApiError(response.status, body?.message ?? UNEXPECTED, { body });
   }
   return response;
 }

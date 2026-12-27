@@ -63,6 +63,7 @@ Una sola traducción por término.
 | PENDIENTE, EN_CORTE, EN_PRUEBA, LISTO, ENTREGADO | `PENDING`, `CUTTING`, `FITTING`, `READY`, `DELIVERED` |
 | Busto, cintura, cadera, largo, cuello | `bust`, `waist`, `hips`, `length`, `neck` |
 | Pecho, hombro, manga, tiro | `chest`, `shoulder`, `sleeve`, `rise` |
+| Aviso | `notice` |
 | Semilla | `seed` |
 
 ## Capas de la API

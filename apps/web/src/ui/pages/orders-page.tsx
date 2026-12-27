@@ -1,6 +1,6 @@
 import type { OrderListResponse, OrderQuery } from "@sincro/schemas";
 import { useRef, type MouseEvent, type MouseEventHandler } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useLocation, useSearchParams } from "react-router";
 import { useSearchOrders } from "../../application/use-search-orders";
 import { getOrderListView, type OrderListView } from "../../domain/order-list-view";
 import { readOrderQuery, toSearchParams } from "../../domain/order-query";
@@ -54,6 +54,7 @@ function ResultsMessage({ view, query, onNavigate }: ResultsMessageProps) {
 }
 
 export function OrdersPage() {
+  const { pathname, search } = useLocation();
   const [searchParams] = useSearchParams();
   const query = readOrderQuery(searchParams);
   const orders = useSearchOrders(query);
@@ -84,6 +85,10 @@ export function OrdersPage() {
 
   return (
     <PageLayout title="Pedidos">
+      {/* La dirección del listado viaja con el enlace, para volver con los mismos filtros. */}
+      <Link to="/pedidos/nuevo" state={{ from: pathname + search }} className="button button--primary">
+        Nuevo pedido
+      </Link>
       <OrderSearch query={query} />
       <StatusFilter query={query} />
       <section className="results">

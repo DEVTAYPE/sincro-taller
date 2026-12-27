@@ -11,6 +11,8 @@
   --color-border: #737d97;
   --color-error: #a8201a;
   --color-error-surface: #fdeceb;
+  --color-success: #1d6b3d;
+  --color-success-surface: #e4f3e9;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -171,6 +173,12 @@ a {
   appearance: textfield;
 }
 
+/* Se agranda solo hacia abajo: hacia el costado ensancharía la página. */
+.text-input--multiline {
+  min-height: 6rem;
+  resize: vertical;
+}
+
 /* Avisos y estados */
 
 .notice {
@@ -181,6 +189,18 @@ a {
 .notice--error {
   background: var(--color-error-surface);
   color: var(--color-error);
+}
+
+.notice--success {
+  background: var(--color-success-surface);
+  color: var(--color-success);
+}
+
+/* Con la altura de un botón, para tocarlo con el dedo sin fallar. */
+.notice a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
 }
 
 .loading {
@@ -217,6 +237,19 @@ a {
   flex-basis: 100%;
 }
 
+/* Aviso de lo que se acaba de guardar */
+
+/* Está siempre en la página y casi siempre vacía: el espacio lo pone el aviso. */
+.page-notice {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+}
+
+.page-notice .notice {
+  margin-top: var(--space-4);
+}
+
 /* Login */
 
 .login-form {
@@ -224,6 +257,56 @@ a {
   gap: var(--space-6);
   width: 100%;
   max-width: 24rem;
+}
+
+/* Formulario de pedido */
+
+/* Dos columnas si caben. Sin align-items, un campo se estiraría al aparecer un error en el de al lado. */
+.order-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: start;
+  gap: var(--space-6);
+  width: 100%;
+  /* Sin esto, la página se ensancha hasta que caben las dos columnas, también en un celular. */
+  min-width: 0;
+  max-width: 40rem;
+}
+
+/* Lo que no es un campo corto ocupa toda la fila. */
+.order-form > :not(.form-field),
+.order-form > .form-field:has(.text-input--multiline) {
+  grid-column: 1 / -1;
+}
+
+.order-form__measurements {
+  display: grid;
+  /* Son nueve: tres columnas como máximo, y dos en el celular más angosto. */
+  grid-template-columns: repeat(auto-fit, minmax(max(7rem, 30%), 1fr));
+  align-items: start;
+  gap: var(--space-4);
+  /* Un fieldset no se hace más angosto que su contenido si no se le indica. */
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-4);
+  border: 0.0625rem solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.order-form__measurements legend {
+  padding: 0 var(--space-2);
+  font-weight: 600;
+}
+
+.order-form__balance {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.order-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
 }
 
 /* Búsqueda */
