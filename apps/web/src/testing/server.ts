@@ -5,11 +5,13 @@ import {
   orderSchema,
   solesToCents,
   statusChangeSchema,
+  trackingResponseSchema,
   type ErrorResponse,
   type OrderInput,
   type OrderListResponse,
   type OrderResponse,
   type SessionUser,
+  type TrackingResponse,
 } from "@sincro/schemas";
 import { http, HttpResponse, type DefaultBodyType, type PathParams } from "msw";
 import { setupServer } from "msw/node";
@@ -141,5 +143,12 @@ export const server = setupServer(
     if (!order) return errorResponse(404, "No encontramos el pedido");
     setOrders(session, (orders.get(session.id) ?? []).filter((item) => item !== order));
     return new HttpResponse(null, { status: 204 });
+  }),
+
+  // Sin sesión, como quien abre el enlace: busca entre los pedidos de todos los talleres. El esquema deja
+  // solo los cuatro campos que envía la API.
+  http.get<{ token: string }, DefaultBodyType, TrackingResponse | ErrorResponse>("/api/tracking/:token", ({ params }) => {
+    const order = [...orders.values()].flat().find(({ trackingToken }) => trackingToken === params.token);
+    return order ? HttpResponse.json(trackingResponseSchema.parse(order)) : errorResponse(404, "Este enlace no es válido");
   }),
 );

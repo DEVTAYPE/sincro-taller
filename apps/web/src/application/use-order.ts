@@ -5,7 +5,7 @@ import { fetchOrder } from "../infrastructure/orders-api";
 // Distinta de la de los listados, ["orders", …]: vaciarlos no borra el pedido.
 export const orderKey = (id: string) => ["order", id];
 
-const isNotFound = (error: Error | null | undefined) => error instanceof ApiError && error.status === 404;
+export const isNotFound = (error: Error | null | undefined) => error instanceof ApiError && error.status === 404;
 
 // Si la última consulta del pedido respondió que no existe. Sus datos pueden seguir en memoria.
 export function isOrderMissing(queryClient: QueryClient, id: string): boolean {

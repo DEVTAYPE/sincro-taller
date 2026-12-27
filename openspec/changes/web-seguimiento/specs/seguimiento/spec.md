@@ -38,6 +38,17 @@ Sin datos que mostrar, la página SHALL indicar que está cargando, que la consu
 - **WHEN** la API responde 404
 - **THEN** aparece «Este enlace no es válido», con el foco en ese título, sin «Reintentar» y sin enlaces
 
+### Requirement: Actualización al volver a la pestaña
+Con los datos a la vista, volver a la pestaña SHALL consultar otra vez el pedido, también si la consulta anterior falló. Un fallo MUST NOT quitar los datos de la pantalla. Un estado nuevo MUST anunciarse a las tecnologías de asistencia. Si el enlace dejó de ser válido, la página MUST decirlo en lugar de mostrar los datos.
+
+#### Scenario: Estado nuevo después de una actualización fallida
+- **WHEN** la consulta falla al volver a la pestaña, el taller pasa el pedido de `CUTTING` a `FITTING` y se vuelve otra vez
+- **THEN** los datos siguen visibles tras el fallo, y después la lista muestra «En prueba (estado actual)» y lo anuncia
+
+#### Scenario: Pedido eliminado con la página abierta
+- **WHEN** el taller elimina el pedido y se vuelve a la pestaña
+- **THEN** aparece «Este enlace no es válido» en lugar de los datos, con el foco en ese título
+
 ### Requirement: Seguimiento en un celular
 La página MUST NOT tener desplazamiento horizontal en una pantalla de 320 píxeles.
 

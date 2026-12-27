@@ -1,11 +1,13 @@
 import {
   orderListResponseSchema,
   orderResponseSchema,
+  trackingResponseSchema,
   type OrderInput,
   type OrderListResponse,
   type OrderQuery,
   type OrderResponse,
   type OrderStatus,
+  type TrackingResponse,
 } from "@sincro/schemas";
 import { toSearchParams } from "../domain/order-query";
 import { request, send } from "./api-client";
@@ -47,4 +49,10 @@ export function advanceStatus(id: string, status: OrderStatus, options: { simula
   // La API solo lo atiende si tiene permitido el fallo simulado.
   if (options.simulateFailure) headers.set("X-Simulate-Failure", "1");
   return request(orderResponseSchema, `${orderPath(id)}/status`, { method: "PATCH", headers, body: JSON.stringify({ status }) });
+}
+
+// Aquí y no en su propio archivo: en la API también lo atiende el controlador de pedidos. El token sale de la
+// dirección, como el id en orderPath.
+export function fetchTracking(token: string, signal: AbortSignal): Promise<TrackingResponse> {
+  return request(trackingResponseSchema, `/api/tracking/${encodeURIComponent(token)}`, { signal });
 }

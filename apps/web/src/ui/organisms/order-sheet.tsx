@@ -1,22 +1,8 @@
 import { MEASUREMENTS, type OrderResponse } from "@sincro/schemas";
-import type { ReactNode } from "react";
 import { formatCents, formatDate } from "../../domain/format";
 import { MEASUREMENT_LABELS } from "../../domain/measurements";
+import { Datum } from "../molecules/datum";
 import { StatusBadge } from "../molecules/status-badge";
-
-interface DatumProps {
-  term: string;
-  children: ReactNode;
-}
-
-function Datum({ term, children }: DatumProps) {
-  return (
-    <div>
-      <dt>{term}</dt>
-      <dd>{children}</dd>
-    </div>
-  );
-}
 
 interface OrderSheetProps {
   order: OrderResponse;

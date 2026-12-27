@@ -9,6 +9,7 @@ import { NewOrderPage } from "./ui/pages/new-order-page";
 import { OrderPage } from "./ui/pages/order-page";
 import { OrdersPage } from "./ui/pages/orders-page";
 import { ProtectedPage } from "./ui/pages/protected-page";
+import { TrackingPage } from "./ui/pages/tracking-page";
 
 type AppRouter = ReturnType<typeof createBrowserRouter>;
 
@@ -21,6 +22,8 @@ export function createAppRouter(): AppRouter {
         { path: "/", element: <Navigate to="/pedidos" replace /> },
         { path: "/login", element: <LoginPage /> },
         { path: "/salud", element: <HealthPage /> },
+        // Fuera de la página protegida: la abre el cliente, que no tiene sesión.
+        { path: "/seguimiento/:token", element: <TrackingPage /> },
         {
           element: <ProtectedPage />,
           children: [
