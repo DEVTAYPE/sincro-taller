@@ -21,7 +21,11 @@ La web SHALL validar la respuesta de salud con el mismo contrato que cumple la A
 - **THEN** la página muestra el estado de error y no el de éxito
 
 ### Requirement: Estados visibles de la consulta
-La página SHALL mostrar en español un solo estado a la vez, carga, error o éxito, y MUST anunciar los cambios a las tecnologías de asistencia.
+La página `/salud` SHALL abrirse sin sesión y mostrar en español un solo estado a la vez, carga, error o éxito, y MUST anunciar los cambios a las tecnologías de asistencia.
+
+#### Scenario: Página sin sesión
+- **WHEN** alguien sin sesión abre `/salud`
+- **THEN** ve el estado del servicio, sin pasar por `/login`
 
 #### Scenario: Consulta en curso
 - **WHEN** la página se abre y la respuesta aún no llega
