@@ -2,7 +2,9 @@
 
 App web para talleres de costura a medida. Cada pedido vive en una ficha con las medidas, la fecha de entrega, el estado, el adelanto y el saldo. El cliente sigue su prenda desde un enlace, sin crear una cuenta.
 
-**Qué problema resuelve.** El taller tiene en un solo lugar lo que necesita de cada pedido y en qué va el trabajo, y el cliente ve el avance y lo que debe sin tener que llamar.
+**Qué problema resuelve.** Los talleres pequeños y las modistas independientes suelen llevar sus pedidos entre cuadernos, fotos de WhatsApp y hojas de cálculo. Así se pierden medidas, se olvidan adelantos y el cliente tiene que llamar para saber cómo va su prenda.
+
+Sincro Taller reúne todo en una ficha por pedido y le da al cliente un enlace con el avance y el saldo. No busca ser un ERP: cubre solo el recorrido de un pedido, desde que se recibe hasta que se entrega.
 
 Cómo se usa, paso a paso y con imágenes: [MANUAL.md](MANUAL.md).
 
@@ -123,7 +125,7 @@ Las reglas de cada capa están en [CLAUDE.md](CLAUDE.md), y las alternativas des
 | 2. Mismo esquema y mismo mensaje | [order.ts](packages/schemas/src/order.ts), que usan [order-form.tsx](apps/web/src/ui/organisms/order-form.tsx) y [order-routes.ts](apps/api/src/http/routes/order-routes.ts) | [new-order-page.test.tsx](apps/web/src/ui/pages/new-order-page.test.tsx): «es idéntico si lo detecta el formulario o la API». [order-routes.test.ts](apps/api/src/http/routes/order-routes.test.ts): «responde 400 con el mensaje del esquema» | Envía vacío «Nuevo pedido». Luego ejecuta en la consola el [código de abajo](#comparar-los-mensajes-del-punto-2): la API responde lo mismo |
 | 3. Estado optimista con reversión | [use-advance-status.ts](apps/web/src/application/use-advance-status.ts) | [order-status.test.tsx](apps/web/src/ui/pages/order-status.test.tsx): «con un 500 vuelve al estado anterior y aparece el aviso». [simulated-failure.spec.ts](e2e/tests/simulated-failure.spec.ts) | [Provocar el fallo simulado](#provocar-el-fallo-simulado) |
 | 4. Filtros y página en la URL | [order-query.ts](apps/web/src/domain/order-query.ts), [status-filter.tsx](apps/web/src/ui/molecules/status-filter.tsx), [pagination.tsx](apps/web/src/ui/molecules/pagination.tsx) y [order-search.tsx](apps/web/src/ui/organisms/order-search.tsx) | [orders-page.test.tsx](apps/web/src/ui/pages/orders-page.test.tsx): «cada letra cambia la URL sin crear historial». [url-filters.spec.ts](e2e/tests/url-filters.spec.ts) | Pulsa «Listo» y busca «mig». Un solo «Atrás» quita las dos cosas |
-| 5. La búsqueda descarta respuestas viejas | [use-search-orders.ts](apps/web/src/application/use-search-orders.ts) | [orders-page.test.tsx](apps/web/src/ui/pages/orders-page.test.tsx): «una respuesta que llega tarde no reemplaza a la de la búsqueda actual» | En F12 → Red, simula una conexión lenta (3G). Busca «sal», espera un segundo y agrega «ud»: la petición de «sal» sale cancelada y queda solo Salud Paredes |
+| 5. La búsqueda descarta respuestas viejas | [use-search-orders.ts](apps/web/src/application/use-search-orders.ts)| La búsqueda cancela la petición anterior y espera 300 ms | Cancelar evita que una respuesta vieja reemplace a la actual. La espera solo reduce peticiones: no garantiza el orden | Los resultados tardan 300 ms más |
 | 6. Carga, error y vacío | [loading.tsx](apps/web/src/ui/molecules/loading.tsx), [error-state.tsx](apps/web/src/ui/molecules/error-state.tsx) y [empty-state.tsx](apps/web/src/ui/molecules/empty-state.tsx) | [orders-page.test.tsx](apps/web/src/ui/pages/orders-page.test.tsx): «carga y error» y «listado vacío». También [order-page.test.tsx](apps/web/src/ui/pages/order-page.test.tsx) y [tracking-page.test.tsx](apps/web/src/ui/pages/tracking-page.test.tsx) | Vacío: busca «zzz». Carga: con la conexión lenta, cambia de filtro. Error: en F12 → Red, elige «Sin conexión» y cambia de filtro |
 | 7. Solo con teclado | [form-field.tsx](apps/web/src/ui/molecules/form-field.tsx) y `:focus-visible` en [styles.css](apps/web/src/styles.css) | [keyboard.spec.ts](e2e/tests/keyboard.spec.ts) | Crea un pedido y avanza su estado solo con Tab y Enter |
 | 8. E2E y arranque con un comando | [docker-compose.yml](docker-compose.yml) y [e2e](e2e) | [main-flow.spec.ts](e2e/tests/main-flow.spec.ts) | `docker compose up` y `npm run test:e2e` |
@@ -167,6 +169,7 @@ En producción, las dos deben quedar en `false`.
 | OpenSpec | Acordar propuesta, diseño, especificación y tareas de cada cambio antes de programarlo: [openspec](openspec) |
 | Agentes [revisor-nucleo](.claude/agents/revisor-nucleo.md) y [revisor-a11y](.claude/agents/revisor-a11y.md) | Revisar cada cambio contra su especificación, y la accesibilidad de las pantallas |
 | Hooks de [.claude/settings.json](.claude/settings.json) | Pasar ESLint después de cada edición y revisar los tipos al terminar cada turno |
+| Claude, en un chat aparte | Planificar las fases, elegir el método de trabajo, hacer la primera versión de los diagramas, de `CLAUDE.md`, de los hooks y de los agentes, redactar los prompts de cada propuesta y revisar el README y el manual |
 
 Los commits que llevan la firma `Co-Authored-By: Claude Opus 5.6` se crearon con Claude Code. Los demás los hizo el desarrollador a mano, aunque también incluyen trabajo hecho con IA.
 
